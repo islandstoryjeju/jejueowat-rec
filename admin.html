@@ -1,225 +1,328 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>제주어왓 녹음 관리</title>
 <meta name="robots" content="noindex, nofollow">
-<title>제주어왓 녹음 확인</title>
-<!-- ▼ 수신기(Apps Script) 주소 -->
+<meta name="theme-color" content="#1F5A44">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="제주어왓 관리">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>window.APP_API = "https://script.google.com/macros/s/AKfycbwlMfVlA-g6gC9616dyTX5uh9PuGZWEKc6M_c-XCNIknzFVYGB-CVPdV4HzmQXUiUnOhA/exec";</script>
-<script>(function(){var A=window.APP_API;fetch(A+"?font=1").then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var b=atob(d.font),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);var f=new FontFace("JejuJamo",u.buffer,{unicodeRange:"U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+3131-318E"});return f.load().then(function(x){document.fonts.add(x)})}).catch(function(){})})();</script>
+<script>(function(){fetch(window.APP_API+"?font=1").then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var b=atob(d.font),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);var f=new FontFace("JejuJamo",u.buffer,{unicodeRange:"U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+3131-318E"});return f.load().then(function(x){document.fonts.add(x)})}).catch(function(){})})();</script>
 <style>
-:root{--ink:#1d2a25;--sub:#5b6b64;--line:#dfe5e1;--bg:#f6f4ef;--card:#fff;--sea:#0f5c5a;--ok:#2f7d3a;--bad:#c8361d;--sent:#2d6fb0;--none:#eceeec}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"JejuJamo",-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px;line-height:1.45}
-.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 160px}
-h1{font-size:1.35rem;margin:0}
-.muted{color:var(--sub)}
-.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem}
-.chip b{font-variant-numeric:tabular-nums}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--sub);margin:4px 0 10px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-button{font:inherit;cursor:pointer}
-.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px}
-.btn.primary{background:var(--sea);color:#fff;border-color:var(--sea)}
-.tablewrap{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:720px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
-thead th{position:sticky;top:0;background:#fafaf8;font-weight:700;font-size:.9rem;z-index:1}
-th.word,td.word{text-align:left;position:sticky;left:0;background:#fff;z-index:2}
-thead th.word{z-index:3;background:#fafaf8}
-td.word .w{font-size:1.15rem;font-weight:800}
-td.word .m{font-size:.8rem;color:var(--sub)}
-.sp small{display:block;font-weight:400;color:var(--sub);font-size:.75rem}
-.cell{width:46px;height:36px;border-radius:9px;border:0;color:#fff;font-size:.95rem}
-.cell.none{background:var(--none);color:#9aa49f;cursor:default}
-.cell.sent{background:var(--sent)}
-.cell.ok{background:var(--ok)}
-.cell.bad{background:var(--bad)}
-.cell.cur{outline:3px solid var(--ink);outline-offset:2px}
-.panel{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:14px 18px;z-index:10}
-.panel .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center}
-.panel .t{font-weight:800;font-size:1.1rem}
-.panel audio{width:100%;max-width:520px}
-.rv{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.rv .btn.ok.on{background:var(--ok);color:#fff;border-color:var(--ok)}
-.rv .btn.bad.on{background:var(--bad);color:#fff;border-color:var(--bad)}
-.rv input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:260px}
-.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px}
-.login input{width:100%;font:inherit;font-size:1.1rem;padding:12px;border:1px solid var(--line);border-radius:10px;margin:12px 0}
-.warn{color:var(--bad)}
+:root{--bg:#FAF8F3;--surface:#FFFEFB;--ink:#1F2421;--green:#1F5A44;--green-deep:#17463A;--muted:#5B6059;--line:#E4DFD5;--tint:#E3EFE8;--sun:#E07B1A;--sun-tint:#FCEFDD;--bad:#C8361D;--ok:#2F7D3A;--sent:#2D6FB0;--none:#EEEBE3;
+  --f-display:'Nanum Myeongjo','Noto Serif KR',serif;--f-body:"JejuJamo",'IBM Plex Sans KR','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+*,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-@media (max-width:700px){.panel .in{grid-template-columns:1fr}.rv input{min-width:0;flex:1}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;word-break:keep-all}
+h1,h2{font-family:var(--f-display);font-weight:800;margin:0;letter-spacing:-.02em}
+p{margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(100% - 32px,1120px);margin:0 auto}
+.muted{color:var(--muted)}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:600;white-space:nowrap}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.btn.danger{color:var(--bad)}
+input,select{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:3px solid #9cc7b4;outline-offset:1px}
+
+/* 로그인 */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(90% 60% at 100% 0,var(--sun-tint) 0,transparent 60%),radial-gradient(90% 70% at 0 100%,var(--tint) 0,transparent 62%)}
+.login form{width:min(100%,380px);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px 26px;box-shadow:0 14px 34px rgba(31,90,68,.10)}
+.login h1{font-size:1.5rem;margin:10px 0 4px}
+.login input{width:100%;font-size:16px;padding:13px;margin:18px 0 10px}
+.login .btn{width:100%;padding:13px;font-size:1rem}
+.mark{width:38px;height:38px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.msg{color:var(--bad);font-weight:600;min-height:1.5em;margin-top:10px}
+
+/* 앱 */
+.hd{background:var(--green);color:#fff;position:sticky;top:0;z-index:6}
+.hd .wrap{display:flex;align-items:center;gap:12px;min-height:54px}
+.hd b{font-family:var(--f-display);font-size:1.1rem}
+.hd .role{font-size:.78rem;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px}
+.hd .sp{flex:1}
+.hd .btn{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+.tabs{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:54px;z-index:5}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{border:0;background:none;padding:13px 14px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--green);border-bottom-color:var(--green)}
+main{padding:22px 0 190px}
+h2{font-size:1.2rem;margin:26px 0 12px}
+h2:first-child{margin-top:0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-size:1.8rem;color:var(--green);font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi span{font-size:.85rem;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:auto}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th{background:#F5F2EA;font-size:.85rem;color:#4b5048;position:sticky;top:0;z-index:1}
+td.c,th.c{text-align:center}
+.prog{display:flex;align-items:center;gap:10px;min-width:160px}
+.prog .bar{flex:1;height:9px;border-radius:99px;background:var(--none);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools .sp{flex:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+td.word{position:sticky;left:0;background:var(--surface);z-index:1}
+th.word{left:0;z-index:2}
+.w{font-size:1.1rem;font-weight:700}
+.m{font-size:.8rem;color:var(--muted)}
+th small{display:block;font-weight:400;color:var(--muted)}
+.cell{width:46px;height:36px;border-radius:9px;border:0;color:#fff;font-weight:700}
+.cell.none{background:var(--none);color:#a5a297;cursor:default}
+.cell.sent{background:var(--sent)}.cell.ok{background:var(--ok)}.cell.bad{background:var(--bad)}
+.cell.cur{outline:3px solid var(--ink);outline-offset:2px}
+.panel{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 26px rgba(0,0,0,.09);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:10}
+.panel .wrap{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center}
+.panel .t{font-weight:700;font-size:1.08rem}
+.panel audio{width:100%;max-width:480px;height:40px;margin-top:4px}
+.rv{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rv .ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.rv .bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.rv input{min-width:220px;flex:1}
+.x{border:0;background:none;font-size:1.3rem;color:var(--muted);padding:0 6px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:14px}
+.form label{font-size:.78rem;color:var(--muted);display:grid;gap:3px}
+.form .act{display:flex;gap:8px;align-items:end}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:.9rem;z-index:30;max-width:90vw}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+@media (max-width:720px){.panel .wrap{grid-template-columns:1fr}.hide-s{display:none}}
 </style>
 </head>
 <body>
 
 <div class="login" id="vLogin" hidden>
-  <h1>제주어왓 녹음 확인</h1>
-  <p class="muted">전달받은 확인 코드를 입력해 주세요.</p>
-  <input id="code" autocomplete="off" inputmode="latin" placeholder="확인 코드">
-  <button class="btn primary" id="btnLogin" style="width:100%">들어가기</button>
-  <p class="warn" id="loginMsg"></p>
+  <form id="fLogin">
+    <div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 6v4M5.5 3.5v9M9 5v6M12.5 2.5v11"/></svg></div>
+    <h1>제주어왓 녹음 관리</h1>
+    <p class="muted">전달받은 비밀번호를 입력해 주세요.</p>
+    <input id="pin" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" required>
+    <button class="btn main">들어가기</button>
+    <p class="msg" id="loginMsg" role="alert"></p>
+  </form>
 </div>
 
-<div class="wrap" id="vMain" hidden>
-  <div class="bar">
-    <div>
-      <h1>제주어왓 음성 녹음 확인</h1>
-      <div class="muted" id="who"></div>
-    </div>
-    <div class="chips" id="stats"></div>
-  </div>
-  <div class="legend">
-    <span><i class="sw" style="background:var(--none)"></i>미제출</span>
-    <span><i class="sw" style="background:var(--sent)"></i>제출(검수 전)</span>
-    <span><i class="sw" style="background:var(--ok)"></i>적합</span>
-    <span><i class="sw" style="background:var(--bad)"></i>재녹음 요청</span>
-    <span>칸을 누르면 재생됩니다 · 숫자는 녹음 회차</span>
-    <button class="btn" id="btnReload" style="margin-left:auto">새로고침</button>
-  </div>
-  <div class="tablewrap"><table id="grid"></table></div>
+<div id="vApp" hidden>
+  <header class="hd"><div class="wrap"><b>제주어왓 녹음 관리</b><span class="role" id="role"></span><span class="sp"></span><button class="btn sm" id="btnReload">새로고침</button><button class="btn sm" id="btnOut">나가기</button></div></header>
+  <nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+  <main><div class="wrap">
+    <section id="tHome"></section>
+    <section id="tReview" hidden></section>
+    <section id="tPeople" hidden></section>
+    <section id="tWords" hidden></section>
+  </div></main>
 </div>
 
-<div class="panel" id="panel" hidden>
-  <div class="in">
-    <div>
-      <div class="t" id="pTitle"></div>
-      <div class="muted" id="pMeta"></div>
-      <audio id="player" controls></audio>
-    </div>
-    <div class="rv">
-      <button class="btn ok" id="rOk">✓ 적합</button>
-      <button class="btn bad" id="rBad">↺ 재녹음 요청</button>
-      <input id="rNote" placeholder="의견 (예: 아래아 발음 확인 필요)">
-      <button class="btn primary" id="rSave">저장</button>
-      <span id="rMsg" class="muted"></span>
-    </div>
+<div class="panel" id="panel" hidden><div class="wrap">
+  <div><div class="t" id="pTitle"></div><div class="muted" id="pMeta" style="font-size:.85rem"></div><audio id="player" controls></audio></div>
+  <div class="rv">
+    <button class="btn ok" id="rOk">✓ 적합</button><button class="btn bad" id="rBad">↺ 재녹음 요청</button>
+    <input id="rNote" placeholder="의견 (예: 아래아 발음 확인)">
+    <button class="btn main" id="rSave">저장</button><span id="rMsg" class="muted"></span><button class="x" id="pClose" aria-label="닫기">×</button>
   </div>
-</div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
 
 <script>
 (function(){
   "use strict";
-  var API = window.APP_API;
+  var API = window.APP_API, BASE = location.href.replace(/admin\.html.*$/, "").replace(/[?#].*$/, "");
   var $ = function(id){ return document.getElementById(id); };
-  var code = "", data = null, cur = null, pick = "", audioCache = {};
+  var esc = function(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
+  var disp = function(w){ return String(w).replace(/-/g, ""); };
+  var pin = "", D = null, full = false, tab = "tHome", cur = null, pick = "", cache = {}, editRow = 0, found = [];
 
-  function store(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
-  function disp(w){ return String(w).replace(/-/g, ""); }
-  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function store(v){ try { if (v === undefined) return sessionStorage.getItem("jw_pin"); sessionStorage.setItem("jw_pin", v); } catch (e) { return null; } }
+  function toast(t){ var e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.hidden = true; }, 2600); }
+  function get(q){ return fetch(API + "?admin=" + encodeURIComponent(pin) + (q || "")).then(function(r){ return r.json(); }); }
+  function post(body){ body.admin = pin; return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function(r){ return r.json(); }); }
+  var ERR = { dup: "이미 등록되어 있습니다.", name: "이름을 입력해 주세요.", role: "권한이 없습니다.", eid: "낱말을 찾지 못했습니다." };
+  function act(body, okMsg){ return post(body).then(function(d){ if (!d.ok) { toast(ERR[d.error] || "처리하지 못했습니다."); return false; } if (okMsg) toast(okMsg); return load().then(function(){ return true; }); }).catch(function(){ toast("연결에 실패했습니다."); return false; }); }
 
-  var q = new URLSearchParams(location.search).get("c");
-  code = (q || store("jw_admin") || "").trim();
-  if (code) load(); else $("vLogin").hidden = false;
+  pin = (new URLSearchParams(location.search).get("c") || store() || "").trim();
+  if (pin) load(true); else $("vLogin").hidden = false;
+  $("fLogin").onsubmit = function(e){ e.preventDefault(); pin = $("pin").value.trim(); $("loginMsg").textContent = "확인 중…"; load(true); };
+  $("btnReload").onclick = function(){ load().then(function(){ toast("새로 불러왔습니다"); }); };
+  $("btnOut").onclick = function(){ store(""); location.href = location.pathname; };
 
-  $("btnLogin").onclick = function(){ code = $("code").value.trim(); if (code) load(true); };
-  $("code").onkeydown = function(e){ if (e.key === "Enter") $("btnLogin").click(); };
-  $("btnReload").onclick = function(){ load(); };
+  function load(first){
+    return get().then(function(d){
+      if (!d.ok) { store(""); $("vApp").hidden = true; $("vLogin").hidden = false; $("loginMsg").textContent = first && $("pin").value ? "비밀번호가 맞지 않습니다." : ""; return; }
+      store(pin); D = d; full = d.role === "관리자";
+      if (location.search) history.replaceState(null, "", location.pathname);
+      $("vLogin").hidden = true; $("vApp").hidden = false; $("role").textContent = d.role;
+      var T = [["tHome", "현황"], ["tReview", "듣기·검수"]].concat(full ? [["tPeople", "성우"], ["tWords", "낱말"]] : []);
+      $("tabs").innerHTML = T.map(function(t){ return '<button class="tab' + (t[0] === tab ? " on" : "") + '" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("");
+      draw();
+    }).catch(function(){ $("vLogin").hidden = !!D; $("loginMsg").textContent = "연결에 실패했습니다. 잠시 후 다시 시도해 주세요."; });
+  }
+  $("tabs").onclick = function(e){ var t = e.target.getAttribute("data-t"); if (!t) return; tab = t; [].forEach.call(document.querySelectorAll(".tab"), function(b){ b.className = "tab" + (b.getAttribute("data-t") === tab ? " on" : ""); }); draw(); };
 
-  function load(fromLogin){
-    fetch(API + "?admin=" + encodeURIComponent(code))
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        if (!d.ok) {
-          $("vMain").hidden = true; $("vLogin").hidden = false;
-          $("loginMsg").textContent = fromLogin ? "코드가 맞지 않습니다." : "";
-          store("jw_admin", ""); return;
-        }
-        store("jw_admin", code);
-        data = d; $("vLogin").hidden = true; $("vMain").hidden = false;
-        $("who").textContent = d.role + " 계정으로 보는 중";
-        render();
-      })
-      .catch(function(){ $("loginMsg").textContent = "연결에 실패했습니다. 잠시 후 다시 시도해 주세요."; $("vLogin").hidden = false; });
+  function rowMap(){ var m = {}; D.rows.forEach(function(r){ m[r.speaker + "|" + r.eid] = r; }); return m; }
+  function link(p){ return BASE + "?k=" + p.code; }
+  function draw(){
+    ["tHome", "tReview", "tPeople", "tWords"].forEach(function(t){ $(t).hidden = t !== tab; });
+    if (tab !== "tReview") closePanel();
+    ({ tHome: drawHome, tReview: drawReview, tPeople: drawPeople, tWords: drawWords })[tab]();
   }
 
-  function key(s, e){ return s + "|" + e; }
-
-  function render(){
-    var map = {}; data.rows.forEach(function(r){ map[key(r.speaker, r.eid)] = r; });
-    var total = data.words.length * data.speakers.length, sent = data.rows.length;
-    var ok = data.rows.filter(function(r){ return r.review === "적합"; }).length;
-    var bad = data.rows.filter(function(r){ return r.review === "재녹음"; }).length;
-    var st = $("stats"); st.textContent = "";
-    [["제출", sent + " / " + total], ["적합", ok], ["재녹음 요청", bad], ["검수 전", sent - ok - bad]].forEach(function(x){
-      var c = el("span", "chip"); c.appendChild(document.createTextNode(x[0] + " ")); c.appendChild(el("b", null, String(x[1]))); st.appendChild(c);
-    });
-
-    var t = $("grid"); t.textContent = "";
-    var hr = el("tr"); hr.appendChild(el("th", "word", "낱말"));
-    data.speakers.forEach(function(s){
-      var th = el("th", "sp", s.name);
-      th.appendChild(el("small", null, [s.age, s.sex, s.born, s.town].filter(Boolean).join(" · ")));
-      hr.appendChild(th);
-    });
-    var th = el("thead"); th.appendChild(hr); t.appendChild(th);
-    var tb = el("tbody");
-    data.words.forEach(function(w, i){
-      var tr = el("tr");
-      var td = el("td", "word"); td.appendChild(el("div", "w", (i + 1) + ". " + disp(w.word))); td.appendChild(el("div", "m", w.eid + " · " + w.pos + " · " + w.mean));
-      tr.appendChild(td);
-      data.speakers.forEach(function(s){
-        var r = map[key(s.name, w.eid)], c = el("td"), b = el("button", "cell");
-        if (!r) { b.className += " none"; b.textContent = "–"; b.disabled = true; }
-        else {
-          b.className += r.review === "적합" ? " ok" : r.review === "재녹음" ? " bad" : " sent";
-          b.textContent = r.take; b.title = s.name + " · " + disp(w.word) + (r.note ? " · " + r.note : "");
-          if (cur && cur.row === r.row) b.className += " cur";
-          b.onclick = function(){ open(r, w); };
-        }
-        c.appendChild(b); tr.appendChild(c);
+  /* 현황 */
+  function drawHome(){
+    var W = D.words.length, S = D.speakers.length, total = W * S, valid = {};
+    D.words.forEach(function(w){ valid[w.eid] = 1; });
+    var rows = D.rows.filter(function(r){ return valid[r.eid] && D.speakers.some(function(s){ return s.name === r.speaker; }); });
+    var ok = rows.filter(function(r){ return r.review === "적합"; }).length, bad = rows.filter(function(r){ return r.review === "재녹음"; }).length;
+    var h = '<h2>전체 현황</h2><div class="kpi">' + [["제출", rows.length + " / " + total], ["진행률", total ? Math.round(rows.length / total * 100) + "%" : "-"], ["적합", ok], ["재녹음 요청", bad], ["검수 전", rows.length - ok - bad]]
+      .map(function(x){ return "<div><b>" + x[1] + "</b><span>" + x[0] + "</span></div>"; }).join("") + "</div>";
+    h += '<h2>성우별 진행</h2><div class="box"><table><tr><th>성우</th><th class="hide-s">구분</th><th>진행</th><th class="c">적합</th><th class="c">재녹음</th><th class="hide-s">마지막 제출</th></tr>';
+    h += D.speakers.map(function(s){
+      var mine = rows.filter(function(r){ return r.speaker === s.name; }), last = mine.map(function(r){ return r.time; }).sort().pop() || "-";
+      return "<tr><td><b>" + esc(s.name) + '</b></td><td class="hide-s muted">' + esc([s.age, s.sex, s.born, s.town].filter(Boolean).join(" · ")) + '</td><td><div class="prog"><div class="bar"><i style="width:' + (W ? mine.length / W * 100 : 0) + '%"></i></div><span>' + mine.length + " / " + W + '</span></div></td><td class="c">' +
+        mine.filter(function(r){ return r.review === "적합"; }).length + '</td><td class="c">' + mine.filter(function(r){ return r.review === "재녹음"; }).length + '</td><td class="hide-s muted">' + esc(last) + "</td></tr>";
+    }).join("") || '<tr><td class="empty" colspan="6">등록된 성우가 없습니다.</td></tr>';
+    h += '</table></div><div class="tools" style="margin-top:14px"><button class="btn" id="csv">녹음 기록 엑셀 받기</button><span class="muted">엑셀에서 바로 열어도 한글이 깨지지 않습니다.</span></div>';
+    $("tHome").innerHTML = h;
+    $("csv").onclick = function(){
+      var pm = {}; D.speakers.forEach(function(s){ pm[s.name] = s; });
+      var L = [["제목", "화자", "화자 정보", "파일명", "대상 표제어ID", "표제어", "회차", "길이(초)", "제출시각", "검수결과", "검수의견", "검수자"]];
+      rows.slice().sort(function(a, b){ return a.speaker < b.speaker ? -1 : a.speaker > b.speaker ? 1 : a.eid < b.eid ? -1 : 1; }).forEach(function(r){
+        var s = pm[r.speaker] || {}, w = (D.words.filter(function(x){ return x.eid === r.eid; })[0] || {}).word || r.word;
+        L.push(["발음_" + w + "_" + w, r.speaker, [s.sex, s.born, s.town].filter(Boolean).join(", "), r.eid + ".wav", r.eid, w, r.take, r.sec, r.time, r.review, r.note, r.reviewer]);
       });
-      tb.appendChild(tr);
-    });
-    t.appendChild(tb);
+      var q = function(v){ v = v == null ? "" : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["﻿" + L.map(function(r){ return r.map(q).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+      a.download = "jejueowat_records.csv"; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); }, 500);
+    };
   }
 
-  function open(r, w){
+  /* 듣기·검수 */
+  function drawReview(){
+    var m = rowMap();
+    var h = '<div class="tools"><div class="legend"><span><i class="sw" style="background:var(--none)"></i>미제출</span><span><i class="sw" style="background:var(--sent)"></i>제출(검수 전)</span><span><i class="sw" style="background:var(--ok)"></i>적합</span><span><i class="sw" style="background:var(--bad)"></i>재녹음 요청</span></div><span class="sp"></span><span class="muted">칸을 누르면 재생 · 숫자는 녹음 회차</span></div>';
+    h += '<div class="box"><table><tr><th class="word">낱말</th>' + D.speakers.map(function(s){ return '<th class="c">' + esc(s.name) + "<small>" + esc([s.age, s.sex].filter(Boolean).join(" · ")) + "</small></th>"; }).join("") + "</tr>";
+    h += D.words.map(function(w, i){
+      return '<tr><td class="word"><div class="w">' + (i + 1) + ". " + esc(disp(w.word)) + '</div><div class="m">' + esc(w.eid + " · " + w.pos + " · " + w.mean) + "</div></td>" + D.speakers.map(function(s){
+        var r = m[s.name + "|" + w.eid];
+        if (!r) return '<td class="c"><button class="cell none" disabled>–</button></td>';
+        return '<td class="c"><button class="cell ' + (r.review === "적합" ? "ok" : r.review === "재녹음" ? "bad" : "sent") + (cur && cur.row === r.row ? " cur" : "") + '" data-r="' + r.row + '" title="' + esc(r.note) + '">' + esc(r.take) + "</button></td>";
+      }).join("") + "</tr>";
+    }).join("") || '<tr><td class="empty">등록된 낱말이 없습니다.</td></tr>';
+    $("tReview").innerHTML = h + "</table></div>";
+  }
+  $("tReview").onclick = function(e){
+    var n = e.target.getAttribute("data-r"); if (!n) return;
+    var r = D.rows.filter(function(x){ return String(x.row) === n; })[0]; if (r) openRow(r);
+  };
+  function openRow(r){
     cur = r; pick = r.review || "";
+    var w = D.words.filter(function(x){ return x.eid === r.eid; })[0] || { word: r.word };
     $("panel").hidden = false;
     $("pTitle").textContent = disp(w.word) + " — " + r.speaker;
-    $("pMeta").textContent = r.eid + " · " + r.take + "회차 · " + r.sec + "초 · " + r.time + (r.reviewer ? " · 검수: " + r.reviewer + " " + r.reviewedAt : "");
-    $("rNote").value = r.note || ""; $("rMsg").textContent = "";
-    paint(); render();
+    $("pMeta").textContent = r.eid + " · " + r.take + "회차 · " + r.sec + "초 · " + r.time + (r.reviewer ? " · 검수 " + r.reviewer + " " + r.reviewedAt : "");
+    $("rNote").value = r.note || ""; $("rMsg").textContent = ""; paint(); drawReview();
     var p = $("player");
-    if (audioCache[r.fileId]) { p.src = audioCache[r.fileId]; p.play(); return; }
-    p.removeAttribute("src"); $("rMsg").textContent = "불러오는 중…";
-    fetch(API + "?admin=" + encodeURIComponent(code) + "&audio=" + encodeURIComponent(r.fileId))
-      .then(function(x){ return x.json(); })
-      .then(function(d){
-        if (!d.ok) throw 0;
-        var bin = atob(d.audio), u = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-        var url = URL.createObjectURL(new Blob([u], { type: d.type || "audio/wav" }));
-        audioCache[r.fileId] = url;
-        if (cur === r) { p.src = url; p.play(); $("rMsg").textContent = ""; }
-      })
-      .catch(function(){ $("rMsg").textContent = "음성을 불러오지 못했습니다."; });
+    if (cache[r.fileId]) { p.src = cache[r.fileId]; p.play().catch(function(){}); return; }
+    p.removeAttribute("src"); p.load(); $("rMsg").textContent = "불러오는 중…";
+    get("&audio=" + encodeURIComponent(r.fileId)).then(function(d){
+      if (!d.ok) throw 0;
+      var b = atob(d.audio), u = new Uint8Array(b.length);
+      for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      cache[r.fileId] = URL.createObjectURL(new Blob([u], { type: d.type || "audio/wav" }));
+      if (cur === r) { p.src = cache[r.fileId]; p.play().catch(function(){}); $("rMsg").textContent = ""; }
+    }).catch(function(){ $("rMsg").textContent = "음성을 불러오지 못했습니다."; });
   }
-
-  function paint(){
-    $("rOk").className = "btn ok" + (pick === "적합" ? " on" : "");
-    $("rBad").className = "btn bad" + (pick === "재녹음" ? " on" : "");
-  }
+  function closePanel(){ $("panel").hidden = true; $("player").pause(); cur = null; }
+  function paint(){ $("rOk").className = "btn ok" + (pick === "적합" ? " on" : ""); $("rBad").className = "btn bad" + (pick === "재녹음" ? " on" : ""); }
+  $("pClose").onclick = function(){ closePanel(); drawReview(); };
   $("rOk").onclick = function(){ pick = pick === "적합" ? "" : "적합"; paint(); };
   $("rBad").onclick = function(){ pick = pick === "재녹음" ? "" : "재녹음"; paint(); };
-
   $("rSave").onclick = function(){
     if (!cur) return;
-    var r = cur, note = $("rNote").value;
-    $("rMsg").textContent = "저장 중…";
-    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ admin: code, row: r.row, review: pick, note: note }) })
-      .then(function(x){ return x.json(); })
-      .then(function(d){
-        if (!d.ok) throw 0;
-        r.review = pick; r.note = note; r.reviewer = data.role;
-        $("rMsg").textContent = "저장했습니다"; render();
-      })
-      .catch(function(){ $("rMsg").textContent = "저장하지 못했습니다. 다시 눌러 주세요."; });
+    var r = cur, note = $("rNote").value; $("rMsg").textContent = "저장 중…";
+    post({ act: "review", row: r.row, review: pick, note: note }).then(function(d){
+      if (!d.ok) throw 0;
+      r.review = pick; r.note = note; r.reviewer = D.role; $("rMsg").textContent = "저장했습니다"; drawReview();
+    }).catch(function(){ $("rMsg").textContent = "저장하지 못했습니다."; });
+  };
+
+  /* 성우 */
+  function drawPeople(){
+    var e = editRow ? D.speakers.filter(function(s){ return s.row === editRow; })[0] : null;
+    if (!e) editRow = 0;
+    var v = function(k){ return esc(e ? e[k] : ""); };
+    var h = "<h2>" + (e ? esc(e.name) + " 정보 고치기" : "성우 등록") + '</h2><form class="form" id="fP">' +
+      '<label>이름<input id="pName" value="' + v("name") + '"' + (e ? " disabled" : "") + ' required></label>' +
+      '<label>연령대<select id="pAge">' + ["60대", "70대", "80대", "50대"].map(function(a){ return "<option" + (e && e.age === a ? " selected" : "") + ">" + a + "</option>"; }).join("") + "</select></label>" +
+      '<label>성별<select id="pSex">' + ["여", "남"].map(function(a){ return "<option" + (e && e.sex === a ? " selected" : "") + ">" + a + "</option>"; }).join("") + "</select></label>" +
+      '<label>연락처<input id="pPhone" inputmode="tel" placeholder="010-0000-0000" value="' + v("phone") + '"></label>' +
+      '<label>출생연도<input id="pBorn" inputmode="numeric" placeholder="1954" value="' + v("born") + '"></label>' +
+      '<label>출신 마을<input id="pTown" placeholder="오라" value="' + v("town") + '"></label>' +
+      '<div class="act"><button class="btn main">' + (e ? "저장" : "등록") + "</button>" + (e ? '<button class="btn" type="button" id="pCancel">취소</button>' : "") + "</div></form>";
+    h += '<h2>성우 명단</h2><div class="box"><table><tr><th>성우</th><th class="hide-s">정보</th><th class="hide-s">연락처</th><th>개인 녹음 링크</th><th></th></tr>';
+    h += D.speakers.map(function(s){
+      return "<tr><td><b>" + esc(s.name) + '</b></td><td class="hide-s muted">' + esc([s.age, s.sex, s.born, s.town].filter(Boolean).join(" · ")) + '</td><td class="hide-s">' + esc(s.phone) + '</td><td><div class="acts">' +
+        '<button class="btn sm main" data-a="sms" data-r="' + s.row + '">문자 보내기</button><button class="btn sm" data-a="copy" data-r="' + s.row + '">링크 복사</button><button class="btn sm" data-a="open" data-r="' + s.row + '">열어 보기</button></div></td><td><div class="acts">' +
+        '<button class="btn sm" data-a="edit" data-r="' + s.row + '">고치기</button><button class="btn sm" data-a="code" data-r="' + s.row + '">링크 새로 만들기</button><button class="btn sm danger" data-a="del" data-r="' + s.row + '">삭제</button></div></td></tr>';
+    }).join("") || '<tr><td class="empty" colspan="5">등록된 성우가 없습니다.</td></tr>';
+    h += '</table></div><p class="muted" style="margin-top:10px;font-size:.85rem">‘문자 보내기’는 휴대폰에서 누르면 문자 앱이 열립니다. PC에서는 ‘링크 복사’를 써 주세요. 출생연도·출신 마을은 납품 양식의 화자 정보에 들어갑니다.</p>';
+    $("tPeople").innerHTML = h;
+    $("fP").onsubmit = function(ev){
+      ev.preventDefault();
+      act({ act: "speaker_save", row: editRow || undefined, name: $("pName").value, age: $("pAge").value, sex: $("pSex").value, phone: $("pPhone").value, born: $("pBorn").value, town: $("pTown").value }, e ? "저장했습니다" : "등록했습니다").then(function(ok){ if (ok) { editRow = 0; drawPeople(); } });
+    };
+    if (e) $("pCancel").onclick = function(){ editRow = 0; drawPeople(); };
+  }
+  $("tPeople").onclick = function(e){
+    var a = e.target.getAttribute("data-a"); if (!a) return;
+    var s = D.speakers.filter(function(x){ return String(x.row) === e.target.getAttribute("data-r"); })[0]; if (!s) return;
+    var text = s.name + " 삼춘, 제주어 낱말 녹음 링크입니다. 조용한 곳에서 눌러 주세요.\n" + link(s);
+    if (a === "sms") location.href = "sms:" + s.phone.replace(/[^0-9+]/g, "") + "?&body=" + encodeURIComponent(text);
+    else if (a === "copy") (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function(){ toast("문구와 링크를 복사했습니다"); }, function(){ prompt("아래 내용을 복사해 주세요", text); });
+    else if (a === "open") window.open(link(s), "_blank", "noopener");
+    else if (a === "edit") { editRow = s.row; drawPeople(); window.scrollTo(0, 0); }
+    else if (a === "code") { if (confirm(s.name + " 님의 링크를 새로 만들까요?\n이전에 보낸 링크는 더 이상 열리지 않습니다.")) act({ act: "speaker_code", row: s.row }, "새 링크를 만들었습니다"); }
+    else if (a === "del") { if (confirm(s.name + " 님을 명단에서 지울까요?\n이미 받은 녹음 파일은 드라이브에 그대로 남습니다.")) act({ act: "speaker_del", row: s.row }, "삭제했습니다"); }
+  };
+
+  /* 낱말 */
+  function drawWords(){
+    var h = '<h2>낱말 추가</h2><form class="tools" id="fW"><input id="wq" type="search" placeholder="표제어·뜻·표제어ID로 찾기 (예: 도새기)" style="flex:1;min-width:200px"><button class="btn main">찾기</button></form><div id="wFound"></div>';
+    h += "<h2>녹음할 낱말 " + D.words.length + '개</h2><div class="box"><table><tr><th class="c">순서</th><th>표제어</th><th>표제어ID</th><th class="hide-s">품사</th><th class="hide-s">뜻</th><th></th></tr>';
+    h += D.words.map(function(w, i){
+      return '<tr><td class="c">' + (i + 1) + '</td><td class="w">' + esc(disp(w.word)) + "</td><td>" + esc(w.eid) + '</td><td class="hide-s">' + esc(w.pos) + '</td><td class="hide-s muted">' + esc(w.mean) + '</td><td><button class="btn sm danger" data-del="' + esc(w.eid) + '">빼기</button></td></tr>';
+    }).join("") || '<tr><td class="empty" colspan="6">등록된 낱말이 없습니다.</td></tr>';
+    $("tWords").innerHTML = h + '</table></div><p class="muted" style="margin-top:10px;font-size:.85rem">낱말을 빼도 이미 받은 녹음 파일은 드라이브에 남습니다. 전체 목록 9,995건에서 찾아 추가할 수 있습니다.</p>';
+    drawFound();
+    $("fW").onsubmit = function(ev){
+      ev.preventDefault();
+      var q = $("wq").value.trim(); if (!q) return;
+      $("wFound").innerHTML = '<p class="muted">찾는 중…</p>';
+      get("&find=" + encodeURIComponent(q)).then(function(d){ found = d.ok ? d.list : []; drawFound(true); }).catch(function(){ $("wFound").innerHTML = '<p class="muted">찾지 못했습니다.</p>'; });
+    };
+  }
+  function drawFound(searched){
+    var have = {}; D.words.forEach(function(w){ have[w.eid] = 1; });
+    if (!found.length) { $("wFound").innerHTML = searched ? '<p class="muted">찾은 낱말이 없습니다.</p>' : ""; return; }
+    $("wFound").innerHTML = '<div class="box" style="max-height:300px"><table>' + found.map(function(w){
+      return '<tr><td class="w">' + esc(disp(w.word)) + "</td><td>" + esc(w.eid) + '</td><td class="hide-s">' + esc(w.pos) + '</td><td class="hide-s muted">' + esc(w.mean) + "</td><td>" + (have[w.eid] ? '<span class="muted">추가됨</span>' : '<button class="btn sm main" data-add="' + esc(w.eid) + '">추가</button>') + "</td></tr>";
+    }).join("") + "</table></div>" + (found.length >= 40 ? '<p class="muted" style="font-size:.85rem;margin-top:6px">40개까지만 보여 줍니다. 더 자세히 입력해 보세요.</p>' : "");
+  }
+  $("tWords").onclick = function(e){
+    var a = e.target.getAttribute("data-add"), d = e.target.getAttribute("data-del");
+    if (a) { e.target.disabled = true; act({ act: "word_add", eid: a }, "추가했습니다"); }
+    else if (d && confirm("이 낱말을 녹음 목록에서 뺄까요?")) act({ act: "word_del", eid: d }, "뺐습니다");
   };
 })();
 </script>
