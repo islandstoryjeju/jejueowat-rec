@@ -81,6 +81,13 @@ th small{display:block;font-weight:400;color:var(--muted)}
 .cell{width:46px;height:36px;border-radius:9px;border:0;color:#fff;font-weight:700}
 .cell.none{background:var(--none);color:#a5a297;cursor:default}
 .cell.sent{background:var(--sent)}.cell.ok{background:var(--ok)}.cell.bad{background:var(--bad)}
+
+.cell.add{background:#fff;border:1.5px dashed #d6b4ab;color:var(--bad);cursor:pointer}
+.recb{background:var(--bad);border-color:var(--bad);color:#fff;min-width:110px}
+.recb.on{animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,54,29,.5)}70%{box-shadow:0 0 0 12px rgba(200,54,29,0)}100%{box-shadow:0 0 0 0 rgba(200,54,29,0)}}
+.meter{width:120px;height:9px;border-radius:99px;background:var(--none);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--green)}
 .cell.cur{outline:3px solid var(--ink);outline-offset:2px}
 .panel{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 26px rgba(0,0,0,.09);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:10}
 .panel .wrap{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center}
@@ -126,10 +133,14 @@ th small{display:block;font-weight:400;color:var(--muted)}
 
 <div class="panel" id="panel" hidden><div class="wrap">
   <div><div class="t" id="pTitle"></div><div class="muted" id="pMeta" style="font-size:.85rem"></div><audio id="player" controls></audio></div>
-  <div class="rv">
+  <div class="rv" id="rvBox">
     <button class="btn ok" id="rOk">✓ 적합</button><button class="btn bad" id="rBad">↺ 재녹음 요청</button>
     <input id="rNote" placeholder="의견 (예: 아래아 발음 확인)">
-    <button class="btn main" id="rSave">저장</button><span id="rMsg" class="muted"></span><button class="x" id="pClose" aria-label="닫기">×</button>
+    <button class="btn main" id="rSave">저장</button><span id="rMsg" class="muted"></span><button class="btn" id="rRe" hidden>● 다시 녹음</button><button class="x" id="pClose" aria-label="닫기">×</button>
+  </div>
+  <div class="rv" id="recBox" hidden>
+    <button class="btn recb" id="kRec">● 녹음</button><div class="meter"><i id="kLvl"></i></div><span id="kMsg" class="muted" style="flex:1;min-width:160px"></span>
+    <button class="btn main" id="kSave" disabled>저장</button><button class="x" id="kClose" aria-label="닫기">×</button>
   </div>
 </div></div>
 <div class="toast" id="toast" hidden></div>
@@ -210,22 +221,25 @@ th small{display:block;font-weight:400;color:var(--muted)}
   /* 듣기·검수 */
   function drawReview(){
     var m = rowMap();
-    var h = '<div class="tools"><div class="legend"><span><i class="sw" style="background:var(--none)"></i>미제출</span><span><i class="sw" style="background:var(--sent)"></i>제출(검수 전)</span><span><i class="sw" style="background:var(--ok)"></i>적합</span><span><i class="sw" style="background:var(--bad)"></i>재녹음 요청</span></div><span class="sp"></span><span class="muted">칸을 누르면 재생 · 숫자는 녹음 회차</span></div>';
+    var h = '<div class="tools"><div class="legend"><span><i class="sw" style="background:var(--none)"></i>미제출</span><span><i class="sw" style="background:var(--sent)"></i>제출(검수 전)</span><span><i class="sw" style="background:var(--ok)"></i>적합</span><span><i class="sw" style="background:var(--bad)"></i>재녹음 요청</span></div><span class="sp"></span><span class="muted">' + (full ? "빈 칸(●)을 누르면 바로 녹음 · " : "") + '숫자 칸을 누르면 재생</span></div>';
     h += '<div class="box"><table><tr><th class="word">낱말</th>' + D.speakers.map(function(s){ return '<th class="c">' + esc(s.name) + "<small>" + esc([s.age, s.sex].filter(Boolean).join(" · ")) + "</small></th>"; }).join("") + "</tr>";
     h += D.words.map(function(w, i){
       return '<tr><td class="word"><div class="w">' + (i + 1) + ". " + esc(disp(w.word)) + '</div><div class="m">' + esc(w.eid + " · " + w.pos + " · " + w.mean) + "</div></td>" + D.speakers.map(function(s){
         var r = m[s.name + "|" + w.eid];
-        if (!r) return '<td class="c"><button class="cell none" disabled>–</button></td>';
+        if (!r) return '<td class="c">' + (full ? '<button class="cell add" data-s="' + esc(s.name) + '" data-w="' + i + '" title="눌러서 바로 녹음">●</button>' : '<button class="cell none" disabled>–</button>') + "</td>";
         return '<td class="c"><button class="cell ' + (r.review === "적합" ? "ok" : r.review === "재녹음" ? "bad" : "sent") + (cur && cur.row === r.row ? " cur" : "") + '" data-r="' + r.row + '" title="' + esc(r.note) + '">' + esc(r.take) + "</button></td>";
       }).join("") + "</tr>";
     }).join("") || '<tr><td class="empty">등록된 낱말이 없습니다.</td></tr>';
     $("tReview").innerHTML = h + "</table></div>";
   }
   $("tReview").onclick = function(e){
+    var sn = e.target.getAttribute("data-s");
+    if (sn) { openRec(sn, D.words[+e.target.getAttribute("data-w")]); return; }
     var n = e.target.getAttribute("data-r"); if (!n) return;
     var r = D.rows.filter(function(x){ return String(x.row) === n; })[0]; if (r) openRow(r);
   };
   function openRow(r){
+    stopRec(true); recT = null; $("rvBox").hidden = false; $("recBox").hidden = true; $("rRe").hidden = !full;
     cur = r; pick = r.review || "";
     var w = D.words.filter(function(x){ return x.eid === r.eid; })[0] || { word: r.word };
     $("panel").hidden = false;
@@ -243,7 +257,76 @@ th small{display:block;font-weight:400;color:var(--muted)}
       if (cur === r) { p.src = cache[r.fileId]; p.play().catch(function(){}); $("rMsg").textContent = ""; }
     }).catch(function(){ $("rMsg").textContent = "음성을 불러오지 못했습니다."; });
   }
-  function closePanel(){ $("panel").hidden = true; $("player").pause(); cur = null; }
+  function closePanel(){ stopRec(true); $("panel").hidden = true; $("player").pause(); cur = null; recT = null; }
+
+  /* 바로 녹음 (관리자) */
+  var recT = null, kctx = null, kstream = null, kchunks = [], krec = false, krate = 44100, kpeak = 0, kblob = null, ksec = 0, kt0 = 0, ktimer = null;
+  function openRec(speaker, w){
+    if (!w) return;
+    stopRec(true); cur = null; recT = { s: speaker, w: w }; kblob = null;
+    $("panel").hidden = false; $("rvBox").hidden = true; $("recBox").hidden = false;
+    $("pTitle").textContent = disp(w.word) + " — " + speaker + " 녹음";
+    $("pMeta").textContent = w.eid + " · " + w.pos + " · 뜻: " + w.mean;
+    var p = $("player"); p.pause(); p.removeAttribute("src"); p.load();
+    $("kSave").disabled = true; $("kLvl").style.width = "0"; $("kRec").textContent = "● 녹음"; $("kMsg").textContent = "‘녹음’을 누르고 읽은 뒤 한 번 더 누르세요";
+    drawReview();
+  }
+  function mic(){
+    if (kstream) return Promise.resolve();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject();
+    var AC = window.AudioContext || window.webkitAudioContext; kctx = kctx || new AC();
+    return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function(s){
+      kstream = s; krate = kctx.sampleRate;
+      var src = kctx.createMediaStreamSource(s), node = kctx.createScriptProcessor(4096, 1, 1);
+      node.onaudioprocess = function(e){
+        if (!krec) return;
+        var d = e.inputBuffer.getChannelData(0), pk = 0;
+        for (var i = 0; i < d.length; i++) { var a = Math.abs(d[i]); if (a > pk) pk = a; }
+        kchunks.push(new Float32Array(d)); if (pk > kpeak) kpeak = pk; $("kLvl").style.width = Math.min(100, pk * 140) + "%";
+      };
+      src.connect(node); node.connect(kctx.destination);
+    });
+  }
+  $("kRec").onclick = function(){
+    if (krec) { stopRec(); return; }
+    $("player").pause();
+    mic().then(function(){
+      if (kctx.state === "suspended") kctx.resume();
+      kchunks = []; kpeak = 0; krec = true; kt0 = Date.now(); kblob = null; $("kSave").disabled = true;
+      $("kRec").textContent = "■ 멈춤"; $("kRec").className = "btn recb on"; $("kMsg").textContent = "녹음 중… 0초";
+      ktimer = setInterval(function(){ var s = Math.floor((Date.now() - kt0) / 1000); $("kMsg").textContent = "녹음 중… " + s + "초"; if (s >= 15) stopRec(); }, 250);
+    }).catch(function(){ $("kMsg").textContent = "마이크를 쓸 수 없습니다. 브라우저의 마이크 권한을 허용해 주세요."; });
+  };
+  function stopRec(discard){
+    if (!krec) return;
+    krec = false; clearInterval(ktimer); $("kRec").textContent = "● 다시 녹음"; $("kRec").className = "btn recb";
+    if (discard) return;
+    var len = 0; kchunks.forEach(function(c){ len += c.length; });
+    var f = new Float32Array(len), o = 0; kchunks.forEach(function(c){ f.set(c, o); o += c.length; });
+    ksec = Math.round(len / krate * 10) / 10;
+    var buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf), str = function(p, s){ for (var i = 0; i < s.length; i++) v.setUint8(p + i, s.charCodeAt(i)); };
+    str(0, "RIFF"); v.setUint32(4, 36 + len * 2, true); str(8, "WAVE"); str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, krate, true); v.setUint32(28, krate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, len * 2, true);
+    for (var i = 0, p = 44; i < len; i++, p += 2) { var x = Math.max(-1, Math.min(1, f[i])); v.setInt16(p, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    kblob = new Blob([buf], { type: "audio/wav" });
+    var pl = $("player"); pl.src = URL.createObjectURL(kblob); pl.play().catch(function(){});
+    $("kSave").disabled = ksec < 0.5;
+    $("kMsg").textContent = ksec < 0.5 ? "너무 짧습니다. 다시 녹음해 주세요." : (kpeak < 0.03 ? "소리가 아주 작습니다. 들어보고 필요하면 다시 녹음하세요. (" : "들어보고 괜찮으면 ‘저장’ (") + ksec + "초)";
+  }
+  $("kSave").onclick = function(){
+    if (!kblob || !recT) return;
+    var T = recT, fr = new FileReader(); $("kSave").disabled = true; $("kMsg").textContent = "저장 중…";
+    fr.onload = function(){
+      post({ act: "upload", speaker: T.s, eid: T.w.eid, audio: String(fr.result).split(",")[1], seconds: ksec, ua: "관리자 페이지 녹음" }).then(function(d){
+        if (!d.ok) throw 0;
+        toast("저장했습니다"); kblob = null;
+        return load().then(function(){ var r = D.rows.filter(function(x){ return x.speaker === T.s && x.eid === T.w.eid; })[0]; if (r && recT === T && tab === "tReview") openRow(r); });
+      }).catch(function(){ $("kSave").disabled = false; $("kMsg").textContent = "저장하지 못했습니다. 다시 눌러 주세요."; });
+    };
+    fr.readAsDataURL(kblob);
+  };
+  $("kClose").onclick = function(){ closePanel(); drawReview(); };
+  $("rRe").onclick = function(){ if (!cur) return; var c = cur; openRec(c.speaker, D.words.filter(function(x){ return x.eid === c.eid; })[0]); };
   function paint(){ $("rOk").className = "btn ok" + (pick === "적합" ? " on" : ""); $("rBad").className = "btn bad" + (pick === "재녹음" ? " on" : ""); }
   $("pClose").onclick = function(){ closePanel(); drawReview(); };
   $("rOk").onclick = function(){ pick = pick === "적합" ? "" : "적합"; paint(); };
