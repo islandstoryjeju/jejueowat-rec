@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>제주어왓 녹음 확인</title>
+<!-- ▼ 수신기(Apps Script) 주소 -->
+<script>window.APP_API = "https://script.google.com/macros/s/AKfycbwlMfVlA-g6gC9616dyTX5uh9PuGZWEKc6M_c-XCNIknzFVYGB-CVPdV4HzmQXUiUnOhA/exec";</script>
+<script>(function(){var A=window.APP_API;fetch(A+"?font=1").then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var b=atob(d.font),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);var f=new FontFace("JejuJamo",u.buffer,{unicodeRange:"U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+3131-318E"});return f.load().then(function(x){document.fonts.add(x)})}).catch(function(){})})();</script>
+<style>
+:root{--ink:#1d2a25;--sub:#5b6b64;--line:#dfe5e1;--bg:#f6f4ef;--card:#fff;--sea:#0f5c5a;--ok:#2f7d3a;--bad:#c8361d;--sent:#2d6fb0;--none:#eceeec}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"JejuJamo",-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 160px}
+h1{font-size:1.35rem;margin:0}
+.muted{color:var(--sub)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem}
+.chip b{font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--sub);margin:4px 0 10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px}
+.btn.primary{background:var(--sea);color:#fff;border-color:var(--sea)}
+.tablewrap{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:720px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+thead th{position:sticky;top:0;background:#fafaf8;font-weight:700;font-size:.9rem;z-index:1}
+th.word,td.word{text-align:left;position:sticky;left:0;background:#fff;z-index:2}
+thead th.word{z-index:3;background:#fafaf8}
+td.word .w{font-size:1.15rem;font-weight:800}
+td.word .m{font-size:.8rem;color:var(--sub)}
+.sp small{display:block;font-weight:400;color:var(--sub);font-size:.75rem}
+.cell{width:46px;height:36px;border-radius:9px;border:0;color:#fff;font-size:.95rem}
+.cell.none{background:var(--none);color:#9aa49f;cursor:default}
+.cell.sent{background:var(--sent)}
+.cell.ok{background:var(--ok)}
+.cell.bad{background:var(--bad)}
+.cell.cur{outline:3px solid var(--ink);outline-offset:2px}
+.panel{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:14px 18px;z-index:10}
+.panel .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center}
+.panel .t{font-weight:800;font-size:1.1rem}
+.panel audio{width:100%;max-width:520px}
+.rv{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rv .btn.ok.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.rv .btn.bad.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.rv input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:260px}
+.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px}
+.login input{width:100%;font:inherit;font-size:1.1rem;padding:12px;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.warn{color:var(--bad)}
+[hidden]{display:none!important}
+@media (max-width:700px){.panel .in{grid-template-columns:1fr}.rv input{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+
+<div class="login" id="vLogin" hidden>
+  <h1>제주어왓 녹음 확인</h1>
+  <p class="muted">전달받은 확인 코드를 입력해 주세요.</p>
+  <input id="code" autocomplete="off" inputmode="latin" placeholder="확인 코드">
+  <button class="btn primary" id="btnLogin" style="width:100%">들어가기</button>
+  <p class="warn" id="loginMsg"></p>
+</div>
+
+<div class="wrap" id="vMain" hidden>
+  <div class="bar">
+    <div>
+      <h1>제주어왓 음성 녹음 확인</h1>
+      <div class="muted" id="who"></div>
+    </div>
+    <div class="chips" id="stats"></div>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--none)"></i>미제출</span>
+    <span><i class="sw" style="background:var(--sent)"></i>제출(검수 전)</span>
+    <span><i class="sw" style="background:var(--ok)"></i>적합</span>
+    <span><i class="sw" style="background:var(--bad)"></i>재녹음 요청</span>
+    <span>칸을 누르면 재생됩니다 · 숫자는 녹음 회차</span>
+    <button class="btn" id="btnReload" style="margin-left:auto">새로고침</button>
+  </div>
+  <div class="tablewrap"><table id="grid"></table></div>
+</div>
+
+<div class="panel" id="panel" hidden>
+  <div class="in">
+    <div>
+      <div class="t" id="pTitle"></div>
+      <div class="muted" id="pMeta"></div>
+      <audio id="player" controls></audio>
+    </div>
+    <div class="rv">
+      <button class="btn ok" id="rOk">✓ 적합</button>
+      <button class="btn bad" id="rBad">↺ 재녹음 요청</button>
+      <input id="rNote" placeholder="의견 (예: 아래아 발음 확인 필요)">
+      <button class="btn primary" id="rSave">저장</button>
+      <span id="rMsg" class="muted"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var API = window.APP_API;
+  var $ = function(id){ return document.getElementById(id); };
+  var code = "", data = null, cur = null, pick = "", audioCache = {};
+
+  function store(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function disp(w){ return String(w).replace(/-/g, ""); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var q = new URLSearchParams(location.search).get("c");
+  code = (q || store("jw_admin") || "").trim();
+  if (code) load(); else $("vLogin").hidden = false;
+
+  $("btnLogin").onclick = function(){ code = $("code").value.trim(); if (code) load(true); };
+  $("code").onkeydown = function(e){ if (e.key === "Enter") $("btnLogin").click(); };
+  $("btnReload").onclick = function(){ load(); };
+
+  function load(fromLogin){
+    fetch(API + "?admin=" + encodeURIComponent(code))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (!d.ok) {
+          $("vMain").hidden = true; $("vLogin").hidden = false;
+          $("loginMsg").textContent = fromLogin ? "코드가 맞지 않습니다." : "";
+          store("jw_admin", ""); return;
+        }
+        store("jw_admin", code);
+        data = d; $("vLogin").hidden = true; $("vMain").hidden = false;
+        $("who").textContent = d.role + " 계정으로 보는 중";
+        render();
+      })
+      .catch(function(){ $("loginMsg").textContent = "연결에 실패했습니다. 잠시 후 다시 시도해 주세요."; $("vLogin").hidden = false; });
+  }
+
+  function key(s, e){ return s + "|" + e; }
+
+  function render(){
+    var map = {}; data.rows.forEach(function(r){ map[key(r.speaker, r.eid)] = r; });
+    var total = data.words.length * data.speakers.length, sent = data.rows.length;
+    var ok = data.rows.filter(function(r){ return r.review === "적합"; }).length;
+    var bad = data.rows.filter(function(r){ return r.review === "재녹음"; }).length;
+    var st = $("stats"); st.textContent = "";
+    [["제출", sent + " / " + total], ["적합", ok], ["재녹음 요청", bad], ["검수 전", sent - ok - bad]].forEach(function(x){
+      var c = el("span", "chip"); c.appendChild(document.createTextNode(x[0] + " ")); c.appendChild(el("b", null, String(x[1]))); st.appendChild(c);
+    });
+
+    var t = $("grid"); t.textContent = "";
+    var hr = el("tr"); hr.appendChild(el("th", "word", "낱말"));
+    data.speakers.forEach(function(s){
+      var th = el("th", "sp", s.name);
+      th.appendChild(el("small", null, [s.age, s.sex, s.born, s.town].filter(Boolean).join(" · ")));
+      hr.appendChild(th);
+    });
+    var th = el("thead"); th.appendChild(hr); t.appendChild(th);
+    var tb = el("tbody");
+    data.words.forEach(function(w, i){
+      var tr = el("tr");
+      var td = el("td", "word"); td.appendChild(el("div", "w", (i + 1) + ". " + disp(w.word))); td.appendChild(el("div", "m", w.eid + " · " + w.pos + " · " + w.mean));
+      tr.appendChild(td);
+      data.speakers.forEach(function(s){
+        var r = map[key(s.name, w.eid)], c = el("td"), b = el("button", "cell");
+        if (!r) { b.className += " none"; b.textContent = "–"; b.disabled = true; }
+        else {
+          b.className += r.review === "적합" ? " ok" : r.review === "재녹음" ? " bad" : " sent";
+          b.textContent = r.take; b.title = s.name + " · " + disp(w.word) + (r.note ? " · " + r.note : "");
+          if (cur && cur.row === r.row) b.className += " cur";
+          b.onclick = function(){ open(r, w); };
+        }
+        c.appendChild(b); tr.appendChild(c);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+  }
+
+  function open(r, w){
+    cur = r; pick = r.review || "";
+    $("panel").hidden = false;
+    $("pTitle").textContent = disp(w.word) + " — " + r.speaker;
+    $("pMeta").textContent = r.eid + " · " + r.take + "회차 · " + r.sec + "초 · " + r.time + (r.reviewer ? " · 검수: " + r.reviewer + " " + r.reviewedAt : "");
+    $("rNote").value = r.note || ""; $("rMsg").textContent = "";
+    paint(); render();
+    var p = $("player");
+    if (audioCache[r.fileId]) { p.src = audioCache[r.fileId]; p.play(); return; }
+    p.removeAttribute("src"); $("rMsg").textContent = "불러오는 중…";
+    fetch(API + "?admin=" + encodeURIComponent(code) + "&audio=" + encodeURIComponent(r.fileId))
+      .then(function(x){ return x.json(); })
+      .then(function(d){
+        if (!d.ok) throw 0;
+        var bin = atob(d.audio), u = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([u], { type: d.type || "audio/wav" }));
+        audioCache[r.fileId] = url;
+        if (cur === r) { p.src = url; p.play(); $("rMsg").textContent = ""; }
+      })
+      .catch(function(){ $("rMsg").textContent = "음성을 불러오지 못했습니다."; });
+  }
+
+  function paint(){
+    $("rOk").className = "btn ok" + (pick === "적합" ? " on" : "");
+    $("rBad").className = "btn bad" + (pick === "재녹음" ? " on" : "");
+  }
+  $("rOk").onclick = function(){ pick = pick === "적합" ? "" : "적합"; paint(); };
+  $("rBad").onclick = function(){ pick = pick === "재녹음" ? "" : "재녹음"; paint(); };
+
+  $("rSave").onclick = function(){
+    if (!cur) return;
+    var r = cur, note = $("rNote").value;
+    $("rMsg").textContent = "저장 중…";
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ admin: code, row: r.row, review: pick, note: note }) })
+      .then(function(x){ return x.json(); })
+      .then(function(d){
+        if (!d.ok) throw 0;
+        r.review = pick; r.note = note; r.reviewer = data.role;
+        $("rMsg").textContent = "저장했습니다"; render();
+      })
+      .catch(function(){ $("rMsg").textContent = "저장하지 못했습니다. 다시 눌러 주세요."; });
+  };
+})();
+</script>
+</body>
+</html>
