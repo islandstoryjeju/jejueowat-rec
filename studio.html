@@ -107,6 +107,39 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
 .hint label{display:flex;align-items:center;gap:6px;margin-left:auto;font-weight:600;color:var(--ink)}
 .hint input{width:18px;height:18px;padding:0}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-weight:600;z-index:20;max-width:90vw}
+.db{font:700 1.15rem var(--f-body);font-variant-numeric:tabular-nums;min-width:6.2em;text-align:right;white-space:nowrap}
+.db.hot{color:var(--bad)}
+.db small{font-weight:500;color:var(--muted);font-size:.8em}
+.scale{position:relative;height:16px;font-size:.72rem;color:var(--muted);margin-top:2px}
+.scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.mwrap{flex:1 1 260px}
+.mwrap .meter{height:18px}
+.stabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.stab{border:0;background:none;padding:12px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.stab.on{color:var(--green);border-bottom-color:var(--green)}
+.wtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.wtools input{flex:1 1 240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.wlist{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.wset{background:var(--tint);color:var(--green);font-weight:700;font-size:.85rem;padding:6px 16px}
+.wrow{display:grid;grid-template-columns:5.2em minmax(7em,1.1fr) 4em minmax(8em,2fr) minmax(0,1.2fr) 5em;gap:10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line)}
+.wrow .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.wrow .w{font-weight:700;font-size:1.08rem}
+.wrow .m,.wrow .p{color:var(--muted);font-size:.92rem}
+.wrow .p{color:#9a5207}
+.tag{font-size:.78rem;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--none);color:var(--muted);text-align:center}
+.tag.ok{background:var(--tint);color:var(--green)}
+.rev{width:min(100%,900px);margin:0 auto;text-align:left}
+.rev h2{font-size:1.5rem;margin-bottom:4px}
+.rev ol{list-style:none;margin:16px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rev li{display:grid;grid-template-columns:5em 1fr auto;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);font-size:1.2rem}
+.rev li:first-child{border-top:0}
+.rev li.sel{background:var(--sun-tint);box-shadow:inset 5px 0 0 var(--sun)}
+.rev li .n{color:var(--muted);font-size:1rem;font-variant-numeric:tabular-nums}
+.rev li b{font-weight:700}
+.rev li b small{font-weight:400;color:var(--muted);font-size:.8em;margin-left:10px}
 @media (prefers-reduced-motion:reduce){.rec .lamp i{animation:none}.meter i{transition:none}}
 </style>
 </head>
@@ -126,6 +159,20 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
 <section id="vSetup" hidden>
   <header class="hd"><div class="in"><b>제주어왓 녹음실</b><span class="sp"></span><button class="btn sm" id="btnReload" type="button">새로고침</button><button class="btn sm" id="btnOut" type="button">나가기</button></div></header>
   <div class="setup">
+    <div class="stabs" role="tablist">
+      <button class="stab on" id="tabPrep" type="button" role="tab">녹음 준비</button>
+      <button class="stab" id="tabWords" type="button" role="tab">낱말 확인</button>
+    </div>
+    <div id="pWords" hidden>
+      <div class="wtools">
+        <div class="chips" id="wChips"></div>
+        <input type="search" id="wQ" placeholder="낱말, 뜻, 번호로 찾기" aria-label="낱말 찾기">
+        <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="wTodo" style="width:18px;height:18px;padding:0"> 안 한 낱말만</label>
+      </div>
+      <p class="muted" id="wInfo" style="margin-bottom:10px"></p>
+      <div class="wlist" id="wList"></div>
+    </div>
+    <div id="pPrep">
     <h2>1. 성우 <small id="totalTxt"></small></h2>
     <div class="people" id="people"></div>
 
@@ -134,6 +181,7 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
       <select id="mic" aria-label="마이크 선택"><option value="">마이크 켜기를 눌러 주세요</option></select>
       <button class="btn" id="btnMic" type="button">마이크 켜기</button>
       <div class="meter" aria-hidden="true"><i id="m1"></i></div>
+      <span class="db" id="db1">— dB</span>
     </div>
 
     <h2>3. 저장 폴더 <small>녹음 파일을 이 노트북에 먼저 저장하고, 구글드라이브에 자동으로 올립니다</small></h2>
@@ -156,6 +204,8 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
       <div><kbd>G</kbd> 번호로 바로 가기</div>
       <div><kbd>Esc</kbd> 녹음 취소 / 준비 화면</div>
     </div>
+    <p class="muted" style="margin-top:14px;font-size:.92rem">낱말은 10개씩 묶어 진행합니다. 10개를 마치면 묶음 확인 화면에서 들어 보고, 다시 녹음하거나 다음 묶음으로 넘어갑니다.</p>
+    </div>
   </div>
 </section>
 
@@ -163,12 +213,18 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
   <div class="top">
     <span class="who" id="sWho"></span>
     <span class="pos" id="sPos"></span>
+    <span class="pill" id="sSet"></span>
     <div class="prog"><i id="sProg"></i></div>
     <span class="pill" id="sUp"></span>
     <button class="btn sm" id="btnBack" type="button">준비 화면</button>
   </div>
   <div class="mid">
-    <div class="card">
+    <div class="rev" id="rev" hidden>
+      <h2 id="revTitle"></h2>
+      <p class="muted" id="revSub"></p>
+      <ol id="revList"></ol>
+    </div>
+    <div class="card" id="card">
       <div class="meta"><span class="no" id="wNo"></span><span id="wPos"></span><span class="badge" id="wDone" hidden>녹음됨</span></div>
       <div class="word" id="wWord"></div>
       <div class="mean" id="wMean"></div>
@@ -179,7 +235,9 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
   <div class="bot">
     <div class="status">
       <div class="lamp"><i></i><span id="lampTxt">대기</span></div>
-      <div class="meter" aria-hidden="true"><i id="m2"></i></div>
+      <div class="mwrap"><div class="meter" aria-hidden="true"><i id="m2"></i></div>
+        <div class="scale" aria-hidden="true"><span style="left:0;transform:none">-60</span><span style="left:20%">-48</span><span style="left:40%">-36</span><span style="left:60%">-24</span><span style="left:80%">-12</span><span style="left:90%">-6</span><span style="left:100%;transform:translateX(-100%)">0 dB</span></div></div>
+      <span class="db" id="db2">— dB</span>
       <span class="warn-txt" id="warnTxt"></span>
     </div>
     <div class="hint">
@@ -200,6 +258,7 @@ var pin = '', plan = [], sp = null, words = [], from = 0, done = {}, local = {},
 var dir = null, spDir = null, stream = null, ctx = null, node = null, src = null;
 var state = 'idle', chunks = [], nSamples = 0, peak = 0, livePeak = 0, take = null, player = null, timer = null;
 var queue = [], uploading = false, upErr = '';
+var SET = 10, review = false, sel = 0, redo = false, lname = {}, holdDb = -Infinity, holdAt = 0, wCache = {}, wSp = null;
 
 function show(v) { ['vLogin', 'vSetup', 'vStage'].forEach(function (x) { $(x).hidden = x !== v; }); }
 function toast(t, ms) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, ms || 2600); }
@@ -245,7 +304,7 @@ function login(code, quiet) {
 }
 $('fLogin').addEventListener('submit', function (e) { e.preventDefault(); var v = $('pin').value.trim(); if (v) login(v); });
 $('btnOut').addEventListener('click', function () { try { sessionStorage.removeItem('jw_pin'); } catch (e) {} location.reload(); });
-$('btnReload').addEventListener('click', function () { login(pin, true); });
+$('btnReload').addEventListener('click', function () { wCache = {}; login(pin, true).then(function () { if (!$('pWords').hidden) wLoad(); }); });
 
 function renderPeople() {
   $('people').innerHTML = plan.map(function (p, i) {
@@ -293,9 +352,20 @@ function micOn(id) {
 }
 $('btnMic').addEventListener('click', function () { micOn($('mic').value); });
 $('mic').addEventListener('change', function () { if (stream) micOn($('mic').value); });
+function dB(v) { return v > 0 ? 20 * Math.log10(v) : -Infinity; }
+function dBtxt(d) { return d === -Infinity || d < -90 ? '— dB' : (d > 0 ? 0 : d).toFixed(1).replace('-', '−') + ' dB'; }
 (function draw() {
-  var w = Math.min(100, Math.round(Math.sqrt(livePeak) * 100)), hot = livePeak >= 0.98;
+  var d = dB(livePeak), w = Math.max(0, Math.min(100, (d + 60) / 60 * 100)), hot = livePeak >= 0.98, t = Date.now();
   ['m1', 'm2'].forEach(function (id) { var e = $(id); e.style.width = w + '%'; e.classList.toggle('hot', hot); });
+  if (d > holdDb || t - holdAt > 1200) { holdDb = d; holdAt = t; }       // 숫자는 1.2초 동안 최댓값을 붙잡아 읽기 쉽게
+  if (!draw.t || t - draw.t > 100) {
+    draw.t = t;
+    var txt = stream ? dBtxt(holdDb) : '— dB';
+    $('db1').textContent = txt; $('db1').classList.toggle('hot', holdDb >= -0.2);
+    if (state === 'chk' && take) { $('db2').innerHTML = '<small>최대</small> ' + dBtxt(dB(take.peak)); $('db2').classList.toggle('hot', take.peak >= 0.98); }
+    else if (state === 'rec') { $('db2').innerHTML = dBtxt(holdDb) + ' <small>최대 ' + dBtxt(dB(peak)) + '</small>'; $('db2').classList.toggle('hot', peak >= 0.98); }
+    else { $('db2').textContent = txt; $('db2').classList.toggle('hot', holdDb >= -0.2); }
+  }
   requestAnimationFrame(draw);
 })();
 
@@ -331,6 +401,49 @@ $('btnDir').addEventListener('click', function () {
   }).catch(function () { $('btnDir').textContent = '폴더 고르기'; });
 });
 
+function tab(w) {
+  $('tabPrep').classList.toggle('on', !w); $('tabWords').classList.toggle('on', w);
+  $('pPrep').hidden = w; $('pWords').hidden = !w;
+  if (w) { if (!wSp && plan.length) wSp = (sp || plan[0]).name; wChips(); wLoad(); }
+}
+$('tabPrep').addEventListener('click', function () { tab(false); });
+$('tabWords').addEventListener('click', function () { tab(true); });
+function wChips() {
+  $('wChips').innerHTML = plan.map(function (p) { return '<button type="button" class="chip' + (p.name === wSp ? ' on' : '') + '" data-n="' + esc(p.name) + '">' + esc(p.name) + '</button>'; }).join('');
+}
+$('wChips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; wSp = b.dataset.n; wChips(); wLoad(); });
+function wLoad() {
+  if (!wSp) return;
+  if (wCache[wSp]) return wDraw();
+  $('wInfo').textContent = '낱말을 불러오는 중입니다'; $('wList').innerHTML = '';
+  var name = wSp;
+  get('&studio=1&speaker=' + encodeURIComponent(name)).then(function (d) {
+    if (!d.ok) throw 0;
+    var dn = {}; d.done.forEach(function (e) { dn[e] = 1; });
+    wCache[name] = { from: d.from, words: d.words, done: dn };
+    if (wSp === name) wDraw();
+  }).catch(function () { $('wInfo').textContent = '낱말을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'; });
+}
+function wDraw() {
+  var c = wCache[wSp], q = $('wQ').value.replace(/-/g, '').trim(), todo = $('wTodo').checked, h = '', shown = 0, nd = 0, lastSet = -1;
+  var mine = sp && sp.name === wSp && words.length;
+  c.words.forEach(function (w, i) {
+    var ok = c.done[w[0]] || (mine && local[w[0]]) || queue.some(function (x) { return x.sp === wSp && x.eid === w[0]; });
+    if (ok) nd++;
+    if (todo && ok) return;
+    if (q && w[1].replace(/-/g, '').indexOf(q) < 0 && w[3].indexOf(q) < 0 && String(c.from + i) !== q) return;
+    if (shown >= 400) { shown++; return; }
+    var k = Math.floor(i / SET);
+    if (k !== lastSet) { lastSet = k; h += '<div class="wset">묶음 ' + (k + 1) + ' · ' + (c.from + k * SET).toLocaleString() + '번 ~ ' + (c.from + Math.min(c.words.length, (k + 1) * SET) - 1).toLocaleString() + '번</div>'; }
+    h += '<div class="wrow"><span class="n">' + (c.from + i).toLocaleString() + '번</span><span class="w">' + esc(w[1]) + '</span><span class="m">' + esc(w[2]) + '</span><span class="m">' + esc(w[3]) + '</span><span class="p">' + esc(w[4]) + '</span><span class="tag' + (ok ? ' ok' : '') + '">' + (ok ? '녹음됨' : '미녹음') + '</span></div>';
+    shown++;
+  });
+  $('wInfo').textContent = wSp + ' · ' + c.from.toLocaleString() + '번 ~ ' + (c.from + c.words.length - 1).toLocaleString() + '번 · 녹음 ' + nd.toLocaleString() + ' / ' + c.words.length.toLocaleString() + (shown > 400 ? ' · 처음 400개만 보입니다. 찾기 칸에 낱말이나 번호를 넣어 주세요.' : '');
+  $('wList').innerHTML = h || '<p class="muted" style="padding:16px">해당하는 낱말이 없습니다.</p>';
+}
+$('wQ').addEventListener('input', function () { if (wCache[wSp]) wDraw(); });
+$('wTodo').addEventListener('change', function () { if (wCache[wSp]) wDraw(); });
+
 function ready() {
   var ok = sp && stream && dir;
   $('btnGo').disabled = !ok;
@@ -344,7 +457,7 @@ $('btnGo').addEventListener('click', function () {
   Promise.all([get('&studio=1&speaker=' + encodeURIComponent(name)), dir.getDirectoryHandle(name, { create: true })]).then(function (r) {
     var d = r[0]; spDir = r[1];
     if (!d.ok) throw new Error('list');
-    words = d.words; from = d.from; done = {}; local = {};
+    words = d.words; from = d.from; done = {}; local = {}; lname = {}; review = false; redo = false;
     d.done.forEach(function (e) { done[e] = 1; });
     return scanLocal();
   }).then(function (missing) {
@@ -355,17 +468,23 @@ $('btnGo').addEventListener('click', function () {
   }).catch(function () { toast('낱말을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.', 5000); ready(); });
 });
 
+function pad4(n) { n = String(n); while (n.length < 4) n = '0' + n; return n; }
+function fname(name, word, no) { return name + '_' + String(word).replace(/[\\/:*?"<>|]/g, '').trim() + '_' + pad4(no) + '.wav'; }
+function fileOf(i) { var e = words[i][0]; return lname[e] || fname(sp.name, words[i][1], from + i); }
 // 노트북 폴더에 있는데 드라이브 기록에 없는 파일은 올릴 목록에 넣는다
 async function scanLocal() {
   var idx = {}, missing = 0;
   words.forEach(function (w, i) { idx[w[0]] = i; });
   for await (var e of spDir.values()) {
-    if (e.kind !== 'file' || !/\.wav$/.test(e.name)) continue;
-    var eid = e.name.slice(0, -4);
-    if (!(eid in idx)) continue;
-    local[eid] = 1;
+    if (e.kind !== 'file' || !/\.wav$/i.test(e.name)) continue;
+    var m = e.name.match(/_(\d{4,5})\.wav$/i), eid = null;
+    if (m) { var k = parseInt(m[1], 10) - from; if (k >= 0 && k < words.length) eid = words[k][0]; }
+    else if (e.name.slice(0, -4) in idx) eid = e.name.slice(0, -4);          // 예전 이름(표제어ID.wav)
+    if (!eid) continue;
+    if (local[eid] && !m) continue;                                          // 새 이름 파일이 있으면 그쪽을 쓴다
+    local[eid] = 1; lname[eid] = e.name;
     if (!done[eid] && !queue.some(function (q) { return q.sp === sp.name && q.eid === eid; })) {
-      queue.push({ sp: sp.name, eid: eid, word: words[idx[eid]][1], idx: from + idx[eid], sec: 0 }); missing++;
+      queue.push({ sp: sp.name, eid: eid, word: words[idx[eid]][1], idx: from + idx[eid], sec: 0, file: e.name }); missing++;
     }
   }
   qSave();
@@ -375,8 +494,23 @@ function has(i) { var e = words[i][0]; return !!(done[e] || local[e]); }
 function firstTodo(start) { for (var k = 0; k < words.length; k++) { var i = (start + k) % words.length; if (!has(i)) return i; } return -1; }
 function count() { var n = 0; for (var i = 0; i < words.length; i++) if (has(i)) n++; return n; }
 
+function setOf(i) { return Math.floor(i / SET); }
+function setEnd(k) { return Math.min(words.length, (k + 1) * SET) - 1; }
+function renderRev() {
+  var k = setOf(cur), a = k * SET, b = setEnd(k), h = '', miss = 0;
+  for (var i = a; i <= b; i++) {
+    if (!has(i)) miss++;
+    h += '<li class="' + (i === sel ? 'sel' : '') + '"><span class="n">' + (from + i).toLocaleString() + '번</span><b>' + esc(words[i][1]) + '<small>' + esc(words[i][3]) + '</small></b><span class="tag' + (has(i) ? ' ok' : '') + '">' + (has(i) ? '녹음됨' : '미녹음') + '</span></li>';
+  }
+  $('revTitle').textContent = '묶음 ' + (k + 1) + ' 확인';
+  $('revSub').textContent = (from + a).toLocaleString() + '번 ~ ' + (from + b).toLocaleString() + '번' + (miss ? ' · 아직 안 한 낱말 ' + miss + '개' : ' · 모두 녹음됨');
+  $('revList').innerHTML = h;
+}
 function render() {
   var w = words[cur], n = count();
+  $('rev').hidden = !review; $('card').hidden = review; $('wPrev').hidden = $('wNext').hidden = review;
+  $('sSet').textContent = '묶음 ' + (setOf(cur) + 1) + ' / ' + Math.ceil(words.length / SET) + ' · ' + (cur % SET + 1) + '번째';
+  if (review) renderRev();
   $('sWho').textContent = sp.name;
   $('sPos').textContent = n.toLocaleString() + ' / ' + words.length.toLocaleString();
   $('sProg').style.width = (n / words.length * 100) + '%';
@@ -390,9 +524,10 @@ function render() {
   $('wPrev').textContent = cur > 0 ? '← ' + words[cur - 1][1] : '';
   $('wNext').textContent = cur < words.length - 1 ? words[cur + 1][1] + ' →' : '';
   var st = $('vStage'); st.classList.toggle('rec', state === 'rec'); st.classList.toggle('chk', state === 'chk');
-  $('lampTxt').textContent = state === 'rec' ? '녹음 중' : state === 'chk' ? '확인  ' + take.sec.toFixed(1) + '초' : state === 'save' ? '저장 중' : '대기';
+  $('lampTxt').textContent = review ? '묶음 확인' : state === 'rec' ? '녹음 중' : state === 'chk' ? '확인  ' + take.sec.toFixed(1) + '초' : state === 'save' ? '저장 중' : '대기';
   $('warnTxt').textContent = state === 'chk' ? (take.peak >= 0.98 ? '소리가 너무 큽니다. 다시 녹음해 주세요.' : take.peak < 0.03 ? '소리가 거의 없습니다. 마이크를 확인해 주세요.' : '') : '';
-  $('hintTxt').innerHTML = state === 'rec' ? '<kbd>Space</kbd> 멈춤 &nbsp; <kbd>Esc</kbd> 취소'
+  $('hintTxt').innerHTML = review ? '<kbd>↑</kbd> <kbd>↓</kbd> 고르기 &nbsp; <kbd>P</kbd> 들어보기 &nbsp; <kbd>Space</kbd> 고른 낱말 다시 녹음 &nbsp; <kbd>Enter</kbd> 다음 묶음으로'
+    : state === 'rec' ? '<kbd>Space</kbd> 멈춤 &nbsp; <kbd>Esc</kbd> 취소'
     : state === 'chk' ? '<kbd>Enter</kbd> 저장하고 다음 &nbsp; <kbd>Space</kbd> 다시 녹음 &nbsp; <kbd>P</kbd> 들어보기 &nbsp; <kbd>Esc</kbd> 버리기'
     : '<kbd>Space</kbd> 녹음 &nbsp; <kbd>←</kbd> <kbd>→</kbd> 이동 &nbsp; <kbd>N</kbd> 안 한 낱말로 &nbsp; <kbd>G</kbd> 번호로 가기';
   upPill();
@@ -428,26 +563,28 @@ function wav() {
 function stopPlay() { if (player) { player.pause(); URL.revokeObjectURL(player.src); player = null; } }
 function play() {
   stopPlay();
-  var p = take ? Promise.resolve(take.wav) : (local[words[cur][0]] ? spDir.getFileHandle(words[cur][0] + '.wav').then(function (h) { return h.getFile(); }) : null);
+  var i = review ? sel : cur;
+  var p = take && !review ? Promise.resolve(take.wav) : (local[words[i][0]] ? spDir.getFileHandle(fileOf(i)).then(function (h) { return h.getFile(); }) : null);
   if (!p) { toast('이 낱말은 이 노트북에 녹음 파일이 없습니다.'); return; }
   p.then(function (b) { player = new Audio(URL.createObjectURL(b)); player.play(); }).catch(function () {});
 }
 function save() {
   if (state !== 'chk' || !take) return;
-  var w = words[cur], t = take, i = cur;
+  var w = words[cur], t = take, i = cur, fn = fname(sp.name, w[1], from + i);
   state = 'save'; render();
-  spDir.getFileHandle(w[0] + '.wav', { create: true }).then(function (h) { return h.createWritable(); })
+  spDir.getFileHandle(fn, { create: true }).then(function (h) { return h.createWritable(); })
     .then(function (ws) { return ws.write(t.wav).then(function () { return ws.close(); }); })
     .then(function () {
-      local[w[0]] = 1;
+      local[w[0]] = 1; lname[w[0]] = fn;
       queue = queue.filter(function (q) { return !(q.sp === sp.name && q.eid === w[0]); });
-      queue.push({ sp: sp.name, eid: w[0], word: w[1], idx: from + i, sec: Math.round(t.sec * 10) / 10 });
+      queue.push({ sp: sp.name, eid: w[0], word: w[1], idx: from + i, sec: Math.round(t.sec * 10) / 10, file: fn });
       qSave(); take = null; state = 'idle';
-      if (cur < words.length - 1) cur++; else toast('마지막 낱말입니다. 수고하셨습니다.', 5000);
+      if (redo || i === setEnd(setOf(i))) { review = true; redo = false; sel = i; }      // 묶음의 마지막이거나, 묶음 확인에서 다시 녹음한 경우
+      else cur++;
       render(); pump();
     }).catch(function () { state = 'chk'; render(); toast('노트북에 저장하지 못했습니다. 준비 화면에서 저장 폴더를 다시 골라 주세요.', 6000); });
 }
-function move(d) { if (state !== 'idle') return; var n = cur + d; if (n < 0 || n >= words.length) return; stopPlay(); cur = n; render(); }
+function move(d) { if (state !== 'idle' || review) return; var n = cur + d; if (n < 0 || n >= words.length) return; stopPlay(); cur = n; render(); }
 
 /* ---- 드라이브 올리기 (뒤에서 차례로) ---- */
 function b64(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = rej; r.readAsDataURL(blob); }); }
@@ -455,11 +592,11 @@ function pump() {
   if (uploading || !queue.length || !dir) { upPill(); return; }
   uploading = true;
   var q = queue[0];
-  dir.getDirectoryHandle(q.sp).then(function (d) { return d.getFileHandle(q.eid + '.wav'); }).then(function (h) { return h.getFile(); })
+  dir.getDirectoryHandle(q.sp).then(function (d) { return d.getFileHandle(q.file || (q.eid + '.wav')); }).then(function (h) { return h.getFile(); })
     .then(function (f) { return b64(f); }, function () { return null; })
     .then(function (a) {
       if (a === null) return { ok: true, gone: true };      // 파일이 폴더에서 사라진 경우는 건너뜀
-      return post({ act: 'studio_upload', speaker: q.sp, eid: q.eid, word: q.word, idx: q.idx, seconds: q.sec, audio: a });
+      return post({ act: 'studio_upload', speaker: q.sp, eid: q.eid, word: q.word, idx: q.idx, seconds: q.sec, file: q.file || '', audio: a });
     })
     .then(function (r) {
       uploading = false;
@@ -474,11 +611,27 @@ function pump() {
 document.addEventListener('keydown', function (e) {
   if ($('vStage').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
   var k = e.key;
+  if (e.target && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') return;
   if (k === ' ' || k === 'Enter' || k.indexOf('Arrow') === 0) e.preventDefault();
   if (e.repeat) return;
+  if (review) {
+    var a = setOf(cur) * SET, b = setEnd(setOf(cur));
+    if (k === 'ArrowUp' || k === 'ArrowLeft') { if (sel > a) sel--; render(); }
+    else if (k === 'ArrowDown' || k === 'ArrowRight') { if (sel < b) sel++; render(); }
+    else if (k === 'p' || k === 'P' || k === 'ㅔ') play();
+    else if (k === ' ') { stopPlay(); cur = sel; review = false; redo = true; recStart(); }
+    else if (k === 'Enter') {
+      stopPlay(); review = false; redo = false;
+      if (b >= words.length - 1) { var t = firstTodo(0); if (t < 0) { review = true; toast('모든 낱말을 녹음했습니다. 수고하셨습니다.', 6000); } else { cur = t; toast('안 한 낱말로 이동했습니다.'); } }
+      else cur = b + 1;
+      render();
+    }
+    else if (k === 'Escape') back();
+    return;
+  }
   if (k === ' ') { if (state === 'rec') recStop(); else if (state === 'idle' || state === 'chk') recStart(); }
   else if (k === 'Enter') { if (state === 'chk') save(); else if (state === 'idle' && has(cur)) move(1); }
-  else if (k === 'Escape') { if (state === 'rec') { clearTimeout(timer); state = 'idle'; render(); } else if (state === 'chk') { take = null; state = 'idle'; render(); } else if (state === 'idle') back(); }
+  else if (k === 'Escape') { if (state === 'rec') { clearTimeout(timer); state = 'idle'; if (redo) { redo = false; review = true; } render(); } else if (state === 'chk') { take = null; state = 'idle'; if (redo) { redo = false; review = true; } render(); } else if (state === 'idle') back(); }
   else if (k === 'p' || k === 'P' || k === 'ㅔ') { if (state === 'chk' || state === 'idle') play(); }
   else if (k === 'ArrowLeft') move(-1);
   else if (k === 'ArrowRight') move(1);
@@ -486,11 +639,12 @@ document.addEventListener('keydown', function (e) {
   else if (k === 'g' || k === 'G' || k === 'ㅎ') { if (state === 'idle') { var v = parseInt(prompt('몇 번으로 갈까요? (' + from + ' ~ ' + (from + words.length - 1) + ')') || '', 10); if (v >= from && v < from + words.length) { cur = v - from; render(); } } }
 });
 function back() {
-  stopPlay();
+  stopPlay(); wCache = {};
   get('&studio=1').then(function (d) { if (d.ok) { plan = d.plan; sp = plan.filter(function (p) { return p.name === sp.name; })[0] || sp; renderPeople(); } }).catch(function () {});
   show('vSetup'); ready();
 }
 $('btnBack').addEventListener('click', function () { if (state === 'idle') back(); });
+$('revList').addEventListener('click', function (e) { var li = e.target.closest('li'); if (!li || !review) return; sel = setOf(cur) * SET + Array.prototype.indexOf.call($('revList').children, li); render(); play(); });
 $('btnBack').addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); });
 $('auto').addEventListener('change', function () { $('auto').blur(); });
 window.addEventListener('beforeunload', function (e) { if (queue.length || state === 'rec' || state === 'chk') { e.preventDefault(); e.returnValue = ''; } });
