@@ -460,7 +460,7 @@ $('btnXlsx').addEventListener('click', function () {
   var c = need(), b = $('btnXlsx'); if (!c) return;
   busy(b, '만드는 중');
   lib('xlsx@0.18.5/dist/xlsx.full.min.js').then(function () {
-    var p = who(), info = [p.sex, p.born, p.town].filter(function (x) { return x; }).join(', ');
+    var p = who(), info = [p.sex, p.born || p.age, p.town].filter(function (x) { return x; }).join(', ');
     var rows = [['순서', '묶음', '표제어', '품사', '뜻', '발음 주의', '녹음', '제목', '화자', '화자 정보', '파일명', '대상 표제어ID', '녹음 원본 파일명']];
     c.words.forEach(function (w, i) {
       rows.push([i + 1, Math.floor(i / SET) + 1, w[1], w[2], w[3], w[4], c.done[w[0]] ? '녹음됨' : '', '발음_' + w[1], wSp, info, w[0] + '.mp3', w[0], fname(w[0])]);
