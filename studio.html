@@ -463,7 +463,7 @@ $('btnXlsx').addEventListener('click', function () {
     var p = who(), info = [p.sex, p.born, p.town].filter(function (x) { return x; }).join(', ');
     var rows = [['순서', '묶음', '표제어', '품사', '뜻', '발음 주의', '녹음', '제목', '화자', '화자 정보', '파일명', '대상 표제어ID', '녹음 원본 파일명']];
     c.words.forEach(function (w, i) {
-      rows.push([i + 1, Math.floor(i / SET) + 1, w[1], w[2], w[3], w[4], c.done[w[0]] ? '녹음됨' : '', '발음_' + w[1], wSp, info, w[0] + '.mp3', w[0], fname(wSp, w[1], w[5])]);
+      rows.push([i + 1, Math.floor(i / SET) + 1, w[1], w[2], w[3], w[4], c.done[w[0]] ? '녹음됨' : '', '발음_' + w[1], wSp, info, w[0] + '.mp3', w[0], fname(w[0])]);
     });
     var ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [6, 6, 20, 8, 34, 22, 8, 24, 10, 18, 16, 14, 30].map(function (n) { return { wch: n }; });
@@ -535,8 +535,8 @@ $('btnGo').addEventListener('click', function () {
 });
 
 function pad4(n) { n = String(n); while (n.length < 4) n = '0' + n; return n; }
-function fname(name, word, no) { return name + '_' + String(word).replace(/[\\/:*?"<>|]/g, '').trim() + '_' + pad4(no) + '.wav'; }
-function fileOf(i) { var e = words[i][0]; return lname[e] || fname(sp.name, words[i][1], words[i][5]); }
+function fname(eid) { return eid + '.wav'; }          // 파일명 = 표제어ID (납품 목록 기준)
+function fileOf(i) { var e = words[i][0]; return lname[e] || fname(e); }
 // 노트북 폴더에 있는데 드라이브 기록에 없는 파일은 올릴 목록에 넣는다
 async function scanLocal() {
   var idx = {}, byNo = {}, missing = 0;
@@ -545,9 +545,9 @@ async function scanLocal() {
     if (e.kind !== 'file' || !/\.wav$/i.test(e.name)) continue;
     var m = e.name.match(/_(\d{4,5})\.wav$/i), eid = null;
     if (m) { var k = byNo[parseInt(m[1], 10)]; if (k !== undefined && e.name.indexOf(sp.name + '_') === 0) eid = words[k][0]; }
-    else if (e.name.slice(0, -4) in idx) eid = e.name.slice(0, -4);          // 예전 이름(표제어ID.wav)
+    else if (e.name.slice(0, -4) in idx) eid = e.name.slice(0, -4);          // 표제어ID.wav (지금 이름)
     if (!eid) continue;
-    if (local[eid] && !m) continue;                                          // 새 이름 파일이 있으면 그쪽을 쓴다
+    if (local[eid] && m) continue;                                           // 표제어ID 이름 파일이 있으면 그쪽을 쓴다
     local[eid] = 1; lname[eid] = e.name;
     if (!done[eid] && !redoMap[eid] && !queue.some(function (q) { return q.sp === sp.name && q.eid === eid; })) {
       queue.push({ sp: sp.name, eid: eid, word: words[idx[eid]][1], idx: words[idx[eid]][5], sec: 0, file: e.name }); missing++;
@@ -637,7 +637,7 @@ function play() {
 }
 function save() {
   if (state !== 'chk' || !take) return;
-  var w = words[cur], t = take, i = cur, fn = fname(sp.name, w[1], w[5]);
+  var w = words[cur], t = take, i = cur, fn = fname(w[0]);
   state = 'save'; render();
   spDir.getFileHandle(fn, { create: true }).then(function (h) { return h.createWritable(); })
     .then(function (ws) { return ws.write(t.wav).then(function () { return ws.close(); }); })
