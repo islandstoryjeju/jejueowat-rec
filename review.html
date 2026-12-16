@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>제주어왓 음성 검수</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F5A44">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>window.APP_API = "https://script.google.com/macros/s/AKfycbwlMfVlA-g6gC9616dyTX5uh9PuGZWEKc6M_c-XCNIknzFVYGB-CVPdV4HzmQXUiUnOhA/exec";</script>
+<script>(function(){fetch(window.APP_API+"?font=1").then(function(r){return r.json()}).then(function(d){if(!d.ok)return;var b=atob(d.font),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);var f=new FontFace("JejuJamo",u.buffer,{unicodeRange:"U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+3131-318E"});return f.load().then(function(x){document.fonts.add(x)})}).catch(function(){})})();</script>
+<style>
+:root{--bg:#FAF8F3;--surface:#FFFEFB;--ink:#1F2421;--green:#1F5A44;--muted:#5B6059;--line:#E4DFD5;--tint:#E3EFE8;--sun:#E07B1A;--sun-tint:#FCEFDD;--bad:#C8361D;--bad-tint:#fbe3de;--ok:#2F7D3A;--none:#EEEBE3;
+  --f-display:'Nanum Myeongjo','Noto Serif KR',serif;--f-body:"JejuJamo",'IBM Plex Sans KR','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;word-break:keep-all}
+h1,h2{font-family:var(--f-display);font-weight:800;margin:0;letter-spacing:-.02em}
+p{margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.muted{color:var(--muted)}
+.wrap{width:min(100% - 32px,1080px);margin:0 auto}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 16px;font-weight:600;white-space:nowrap}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.redo{background:#fff;border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:6px 11px;font-size:.88rem}
+.btn:disabled{opacity:.45;cursor:default}
+input{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+input:focus,button:focus-visible{outline:3px solid #9cc7b4;outline-offset:1px}
+kbd{display:inline-block;min-width:1.8em;text-align:center;font:600 .8em var(--f-body);background:#fff;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 6px}
+
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(90% 60% at 100% 0,var(--sun-tint) 0,transparent 60%),radial-gradient(90% 70% at 0 100%,var(--tint) 0,transparent 62%)}
+.login form{width:min(100%,380px);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px 26px;box-shadow:0 14px 34px rgba(31,90,68,.10)}
+.login h1{font-size:1.5rem;margin:10px 0 4px}
+.login input{width:100%;font-size:16px;padding:13px;margin:18px 0 10px}
+.login .btn{width:100%;padding:13px;font-size:1rem}
+.mark{width:38px;height:38px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.msg{color:var(--bad);font-weight:600;min-height:1.5em;margin-top:10px}
+
+.hd{background:var(--green);color:#fff;position:sticky;top:0;z-index:6}
+.hd .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.hd b{font-family:var(--f-display);font-size:1.15rem}
+.hd .role{font-size:.78rem;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px}
+.hd .sp{flex:1}
+.hd .btn{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+main{padding:22px 0 250px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.person{text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:13px 14px;width:100%}
+.person.on{border-color:var(--green);background:var(--tint)}
+.person b{font-size:1.1rem}
+.person span{color:var(--muted);font-size:.85rem;margin-left:6px}
+.person p{font-size:.86rem;color:var(--muted);margin-top:3px}
+.person p i{font-style:normal;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 0 10px}
+.tools input{flex:1 1 220px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-weight:600;font-size:.92rem}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:3.4em minmax(7em,1.2fr) minmax(8em,2fr) 3.6em 5.4em;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:inherit}
+.row:first-child{border-top:0}
+.row.sel{background:var(--sun-tint);box-shadow:inset 5px 0 0 var(--sun)}
+.row .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.9rem}
+.row .w{font-weight:700;font-size:1.12rem}
+.row .m{color:var(--muted);font-size:.92rem}
+.row .m b{color:var(--bad);font-weight:600}
+.row .s{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.tag{font-size:.78rem;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--none);color:var(--muted);text-align:center}
+.tag.ok{background:var(--tint);color:var(--green)}
+.tag.redo{background:var(--bad-tint);color:var(--bad)}
+.empty{padding:26px 16px;color:var(--muted)}
+
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 26px rgba(31,36,33,.08);z-index:7;padding:14px 0 calc(14px + env(safe-area-inset-bottom))}
+.now{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.now .w{font-weight:700;font-size:clamp(26px,4vw,40px);line-height:1.15}
+.now .m{color:var(--muted)}
+.now .p{font-weight:700;color:#9a5207;background:var(--sun-tint);border-radius:8px;padding:1px 10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.acts input{flex:1 1 240px}
+.keys{margin-top:8px;font-size:.85rem;color:var(--muted);display:flex;gap:4px 16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-weight:600;z-index:20;max-width:90vw}
+@media (max-width:640px){.row{grid-template-columns:2.6em 1fr 5.2em}.row .m,.row .s{display:none}.keys{display:none}}
+</style>
+</head>
+<body>
+
+<section class="login" id="vLogin">
+  <form id="fLogin">
+    <div class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></div>
+    <h1>제주어왓 음성 검수</h1>
+    <p class="muted">받으신 비밀번호를 넣어 주세요.</p>
+    <input type="password" id="pin" autocomplete="off" aria-label="비밀번호" autofocus>
+    <button class="btn main" type="submit">들어가기</button>
+    <p class="msg" id="loginMsg" role="alert"></p>
+  </form>
+</section>
+
+<section id="vApp" hidden>
+  <header class="hd"><div class="wrap"><b>제주어왓 음성 검수</b><span class="role" id="role"></span><span class="sp"></span><button class="btn sm" id="btnReload" type="button">새로고침</button><button class="btn sm" id="btnOut" type="button">나가기</button></div></header>
+  <main class="wrap">
+    <div class="people" id="people"></div>
+    <div class="tools">
+      <button class="chip on" data-f="all" type="button">전체</button>
+      <button class="chip" data-f="todo" type="button">확인 전</button>
+      <button class="chip" data-f="good" type="button">확인</button>
+      <button class="chip" data-f="redo" type="button">재녹음 요청</button>
+      <input type="search" id="q" placeholder="낱말이나 뜻으로 찾기" aria-label="낱말 찾기">
+    </div>
+    <p class="muted" id="info" style="margin-bottom:10px"></p>
+    <div class="list" id="list"></div>
+  </main>
+  <div class="dock" id="dock" hidden>
+    <div class="wrap">
+      <div class="now"><span class="w" id="nW"></span><span class="m" id="nM"></span><span class="p" id="nP" hidden></span><span class="tag" id="nT"></span></div>
+      <div class="acts">
+        <button class="btn" id="bPlay" type="button">▶ 듣기</button>
+        <button class="btn main" id="bGood" type="button">확인</button>
+        <button class="btn redo" id="bRedo" type="button">재녹음 요청</button>
+        <input type="text" id="note" maxlength="300" placeholder="의견 (재녹음 사유 등)" aria-label="의견">
+        <button class="btn sm" id="bNote" type="button">의견만 저장</button>
+        <button class="btn sm" id="bClear" type="button">표시 지우기</button>
+      </div>
+      <div class="keys"><span><kbd>Space</kbd> 듣기</span><span><kbd>Enter</kbd> 확인하고 다음</span><span><kbd>R</kbd> 재녹음 요청</span><span><kbd>↑</kbd> <kbd>↓</kbd> 이동</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+'use strict';
+var API = window.APP_API;
+var $ = function (id) { return document.getElementById(id); };
+var pin = '', speakers = [], cur = null, list = [], view = [], sel = -1, filter = 'all', audio = {}, player = null, busy = false;
+// list 항목: [순서, 표제어ID, 표제어, 품사, 뜻, 발음, 줄, 길이, 시각, 파일, 결과, 의견, 검수자, 검수시각]
+
+function toast(t, ms) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, ms || 2600); }
+function get(q) { return fetch(API + '?admin=' + encodeURIComponent(pin) + q).then(function (r) { return r.json(); }); }
+function post(o) { o.admin = pin; return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function login(code, quiet) {
+  pin = code;
+  $('loginMsg').textContent = quiet ? '' : '확인하는 중입니다';
+  return get('&main=1').then(function (d) {
+    if (!d.ok) { pin = ''; try { sessionStorage.removeItem('jw_rv'); } catch (e) {} $('loginMsg').textContent = quiet ? '' : '비밀번호가 맞지 않습니다.'; $('vLogin').hidden = false; $('vApp').hidden = true; return; }
+    try { sessionStorage.setItem('jw_rv', code); } catch (e) {}
+    if (location.search) history.replaceState(null, '', location.pathname);
+    speakers = d.speakers;
+    $('role').textContent = d.role === '발주처' ? '제주학연구센터' : '관리자';
+    $('vLogin').hidden = true; $('vApp').hidden = false;
+    drawPeople();
+    if (!cur) { var first = speakers.filter(function (s) { return s.rec; })[0] || speakers[0]; if (first) pick(first.name); }
+  }).catch(function () { $('loginMsg').textContent = '인터넷 연결을 확인해 주세요.'; });
+}
+$('fLogin').addEventListener('submit', function (e) { e.preventDefault(); var v = $('pin').value.trim(); if (v) login(v); });
+$('btnOut').addEventListener('click', function () { try { sessionStorage.removeItem('jw_rv'); } catch (e) {} location.href = location.pathname; });
+$('btnReload').addEventListener('click', function () { login(pin, true).then(function () { if (cur) pick(cur, true); }); });
+
+function drawPeople() {
+  $('people').innerHTML = speakers.map(function (s) {
+    var todo = s.rec - s.good - s.redo;
+    return '<button type="button" class="person' + (s.name === cur ? ' on' : '') + '" data-n="' + esc(s.name) + '"><b>' + esc(s.name) + '</b><span>' + esc(s.age) + ' ' + esc(s.sex) + '</span>' +
+      '<p>녹음 <i>' + s.rec.toLocaleString() + '</i> / ' + s.n.toLocaleString() + '</p><p>확인 <i>' + s.good + '</i> · 재녹음 <i style="color:var(--bad)">' + s.redo + '</i> · 확인 전 <i>' + todo + '</i></p></button>';
+  }).join('');
+}
+$('people').addEventListener('click', function (e) { var b = e.target.closest('.person'); if (b) pick(b.dataset.n); });
+
+function pick(name, keep) {
+  cur = name; drawPeople();
+  if (!keep) { sel = -1; stop(); $('dock').hidden = true; $('list').innerHTML = ''; }
+  $('info').textContent = '녹음을 불러오는 중입니다';
+  get('&main=1&speaker=' + encodeURIComponent(name)).then(function (d) {
+    if (!d.ok || cur !== name) return;
+    var keepEid = keep && sel >= 0 && view[sel] ? view[sel][1] : null;
+    list = d.list; draw(keepEid);
+  }).catch(function () { $('info').textContent = '불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'; });
+}
+function stateOf(x) { return x[10] === '적합' ? 'good' : x[10] === '재녹음' ? 'redo' : 'todo'; }
+function draw(keepEid) {
+  var q = $('q').value.replace(/-/g, '').trim();
+  view = list.filter(function (x) {
+    if (filter !== 'all' && stateOf(x) !== filter && x[1] !== keepEid) return false;
+    return !q || x[2].replace(/-/g, '').indexOf(q) >= 0 || x[4].indexOf(q) >= 0;
+  });
+  sel = -1;
+  if (keepEid) view.forEach(function (x, i) { if (x[1] === keepEid) sel = i; });
+  var g = 0, r = 0;
+  list.forEach(function (x) { var s = stateOf(x); if (s === 'good') g++; else if (s === 'redo') r++; });
+  $('info').textContent = cur + ' · 녹음 ' + list.length.toLocaleString() + '개 · 확인 ' + g + ' · 재녹음 요청 ' + r + ' · 확인 전 ' + (list.length - g - r);
+  $('list').innerHTML = view.map(function (x, i) {
+    var s = stateOf(x);
+    return '<button type="button" class="row' + (i === sel ? ' sel' : '') + '" data-i="' + i + '"><span class="n">' + x[0] + '</span><span class="w">' + esc(x[2]) + '</span>' +
+      '<span class="m">' + esc(x[4]) + (x[11] ? ' <b>· ' + esc(x[11]) + '</b>' : '') + '</span><span class="s">' + (x[7] ? Number(x[7]).toFixed(1) + '초' : '') + '</span>' +
+      '<span class="tag ' + (s === 'good' ? 'ok' : s === 'redo' ? 'redo' : '') + '">' + (s === 'good' ? '확인' : s === 'redo' ? '재녹음' : '확인 전') + '</span></button>';
+  }).join('') || '<p class="empty">' + (list.length ? '해당하는 녹음이 없습니다.' : '아직 올라온 녹음이 없습니다.') + '</p>';
+  dock();
+}
+document.querySelector('.tools').addEventListener('click', function (e) {
+  var c = e.target.closest('.chip'); if (!c) return;
+  filter = c.dataset.f;
+  [].forEach.call(document.querySelectorAll('.chip'), function (x) { x.classList.toggle('on', x === c); });
+  draw();
+});
+$('q').addEventListener('input', function () { draw(); });
+$('list').addEventListener('click', function (e) { var r = e.target.closest('.row'); if (r) go(+r.dataset.i, true); });
+
+function dock() {
+  var x = view[sel];
+  $('dock').hidden = !x;
+  if (!x) return;
+  var s = stateOf(x);
+  $('nW').textContent = x[2]; $('nM').textContent = x[3] + ' · ' + x[4];
+  $('nP').hidden = !x[5]; $('nP').textContent = x[5] ? '발음 ' + x[5] : '';
+  $('nT').className = 'tag ' + (s === 'good' ? 'ok' : s === 'redo' ? 'redo' : '');
+  $('nT').textContent = (s === 'good' ? '확인' : s === 'redo' ? '재녹음 요청' : '확인 전') + (x[12] ? ' · ' + (x[12] === '발주처' ? '제주학연구센터' : x[12]) + ' ' + x[13] : '');
+  $('note').value = x[11] || '';
+}
+function go(i, play) {
+  if (i < 0 || i >= view.length) return;
+  sel = i;
+  [].forEach.call($('list').children, function (r, k) { if (r.classList) r.classList.toggle('sel', k === i); });
+  var el = $('list').children[i]; if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+  dock();
+  if (play) listen();
+  if (view[i + 1]) load(view[i + 1][9]).catch(function () {});       // 다음 낱말 소리를 미리 받아 둔다
+}
+
+/* ---- 소리 ---- */
+function load(id) {
+  if (!id) return Promise.reject();
+  if (!audio[id]) audio[id] = get('&maudio=' + encodeURIComponent(id)).then(function (d) {
+    if (!d.ok) throw 0;
+    var b = atob(d.audio), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u], { type: d.type || 'audio/wav' }));
+  }).catch(function (e) { delete audio[id]; throw e; });
+  return audio[id];
+}
+function stop() { if (player) { player.pause(); player = null; } }
+function listen() {
+  var x = view[sel]; if (!x) return;
+  stop();
+  var id = x[9], b = $('bPlay');
+  b.textContent = '불러오는 중';
+  load(id).then(function (url) {
+    if (!view[sel] || view[sel][9] !== id) return;
+    b.textContent = '▶ 다시 듣기';
+    player = new Audio(url); player.play().catch(function () {});
+  }).catch(function () { b.textContent = '▶ 듣기'; toast('소리를 불러오지 못했습니다.'); });
+}
+$('bPlay').addEventListener('click', listen);
+$('vApp').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) b.blur(); });
+
+/* ---- 검수 저장 ---- */
+function save(review, next) {
+  var x = view[sel]; if (!x || busy) return;
+  var note = $('note').value.trim();
+  if (review === null) review = x[10];                 // 의견만 저장
+  busy = true;
+  post({ act: 'main_review', row: x[6], review: review, note: note }).then(function (d) {
+    busy = false;
+    if (!d.ok) throw 0;
+    x[10] = review; x[11] = note; x[12] = review || note ? $('role').textContent : ''; x[13] = review || note ? '방금' : '';
+    var sp = speakers.filter(function (s) { return s.name === cur; })[0];
+    if (sp) { sp.good = 0; sp.redo = 0; list.forEach(function (y) { if (y[10] === '적합') sp.good++; else if (y[10] === '재녹음') sp.redo++; }); drawPeople(); }
+    var i = sel, eid = x[1];
+    draw(eid);
+    toast(review === '적합' ? '확인으로 표시했습니다.' : review === '재녹음' ? '재녹음을 요청했습니다.' : '저장했습니다.', 1400);
+    if (next) {
+      var k = -1;
+      for (var j = sel + 1; j < view.length; j++) if (stateOf(view[j]) === 'todo') { k = j; break; }
+      if (k < 0 && sel + 1 < view.length) k = sel + 1;
+      if (k >= 0) go(k, true); else toast('이 목록의 마지막 낱말입니다.');
+    }
+  }).catch(function () { busy = false; toast('저장하지 못했습니다. 다시 눌러 주세요.', 4000); });
+}
+$('bGood').addEventListener('click', function () { save('적합', true); });
+$('bRedo').addEventListener('click', function () { if (!$('note').value.trim()) { $('note').focus(); toast('재녹음 사유를 적고 한 번 더 눌러 주세요. (비워 두려면 한 번 더 누르세요)', 3500); if (!$('bRedo').dataset.once) { $('bRedo').dataset.once = '1'; return; } } delete $('bRedo').dataset.once; save('재녹음', true); });
+$('bNote').addEventListener('click', function () { save(null, false); });
+$('bClear').addEventListener('click', function () { $('note').value = ''; save('', false); });
+$('note').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); delete $('bRedo').dataset.once; save('재녹음', true); $('note').blur(); } });
+
+document.addEventListener('keydown', function (e) {
+  if ($('vApp').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  var t = e.target.tagName;
+  if (t === 'INPUT' || t === 'TEXTAREA') return;
+  var k = e.key;
+  if (k === ' ') { e.preventDefault(); if (sel < 0 && view.length) go(0, true); else listen(); }
+  else if (k === 'Enter') { if (t === 'BUTTON') return; e.preventDefault(); if (sel >= 0) save('적합', true); }
+  else if (k === 'ArrowDown') { e.preventDefault(); go(sel + 1, true); }
+  else if (k === 'ArrowUp') { e.preventDefault(); go(sel - 1, true); }
+  else if (k === 'r' || k === 'R' || k === 'ㄱ') { e.preventDefault(); if (sel >= 0) { $('note').focus(); toast('사유를 적고 Enter를 누르면 재녹음 요청으로 저장됩니다.', 3000); } }
+});
+
+var saved = new URLSearchParams(location.search).get('c') || '';
+try { saved = saved || sessionStorage.getItem('jw_rv') || ''; } catch (e) {}
+if (saved) login(saved, true);
+})();
+</script>
+</body>
+</html>
