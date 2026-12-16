@@ -134,7 +134,7 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
 .rev{width:min(100%,900px);margin:0 auto;text-align:left}
 .rev h2{font-size:1.5rem;margin-bottom:4px}
 .rev ol{list-style:none;margin:16px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.rev li{display:grid;grid-template-columns:5em 1fr auto;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);font-size:1.2rem}
+.rev li{display:grid;grid-template-columns:6em 1fr auto;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);font-size:1.2rem}
 .rev li:first-child{border-top:0}
 .rev li.sel{background:var(--sun-tint);box-shadow:inset 5px 0 0 var(--sun)}
 .rev li .n{color:var(--muted);font-size:1rem;font-variant-numeric:tabular-nums}
@@ -166,10 +166,14 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
     <div id="pWords" hidden>
       <div class="wtools">
         <div class="chips" id="wChips"></div>
-        <input type="search" id="wQ" placeholder="낱말, 뜻, 번호로 찾기" aria-label="낱말 찾기">
+        <input type="search" id="wQ" placeholder="낱말, 뜻, 순서로 찾기" aria-label="낱말 찾기">
         <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="wTodo" style="width:18px;height:18px;padding:0"> 안 한 낱말만</label>
       </div>
-      <p class="muted" id="wInfo" style="margin-bottom:10px"></p>
+      <div class="wtools">
+        <p class="muted" id="wInfo" style="flex:1 1 300px"></p>
+        <button class="btn sm" id="btnXlsx" type="button">엑셀 내려받기</button>
+        <button class="btn sm" id="btnPdf" type="button">연습용 PDF 내려받기</button>
+      </div>
       <div class="wlist" id="wList"></div>
     </div>
     <div id="pPrep">
@@ -201,7 +205,7 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
       <div><kbd>P</kbd> 방금 녹음 들어보기</div>
       <div><kbd>←</kbd> <kbd>→</kbd> 앞 낱말 / 다음 낱말</div>
       <div><kbd>N</kbd> 아직 녹음 안 한 낱말로</div>
-      <div><kbd>G</kbd> 번호로 바로 가기</div>
+      <div><kbd>G</kbd> 몇 번째 낱말로 바로 가기</div>
       <div><kbd>Esc</kbd> 녹음 취소 / 준비 화면</div>
     </div>
     <p class="muted" style="margin-top:14px;font-size:.92rem">낱말은 10개씩 묶어 진행합니다. 10개를 마치면 묶음 확인 화면에서 들어 보고, 다시 녹음하거나 다음 묶음으로 넘어갑니다.</p>
@@ -254,7 +258,7 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:600 .82em var(--
 'use strict';
 var API = window.APP_API, MAX_SEC = 20, RATE = 48000;
 var $ = function (id) { return document.getElementById(id); };
-var pin = '', plan = [], sp = null, words = [], from = 0, done = {}, local = {}, cur = 0;
+var pin = '', plan = [], sp = null, words = [], done = {}, local = {}, cur = 0;
 var dir = null, spDir = null, stream = null, ctx = null, node = null, src = null;
 var state = 'idle', chunks = [], nSamples = 0, peak = 0, livePeak = 0, take = null, player = null, timer = null;
 var queue = [], uploading = false, upErr = '';
@@ -286,11 +290,11 @@ function qSave() { try { localStorage.setItem('jw_q', JSON.stringify(queue)); } 
 function login(code, quiet) {
   pin = code;
   $('loginMsg').textContent = quiet ? '' : '확인하는 중입니다';
-  return get('&studio=1').then(function (d) {
+  return get('&studio=2').then(function (d) {
     if (!d.ok) {
       pin = '';
       try { sessionStorage.removeItem('jw_pin'); } catch (e) {}
-      $('loginMsg').textContent = d.error === 'role' ? '관리자 비밀번호로만 들어올 수 있습니다.' : (quiet ? '' : '비밀번호가 맞지 않습니다.');
+      $('loginMsg').textContent = d.error === 'role' ? '관리자 비밀번호로만 들어올 수 있습니다.' : d.error === 'update' ? '화면을 새로고침해 주세요.' : (quiet ? '' : '비밀번호가 맞지 않습니다.');
       show('vLogin');
       return;
     }
@@ -308,9 +312,9 @@ $('btnReload').addEventListener('click', function () { wCache = {}; login(pin, t
 
 function renderPeople() {
   $('people').innerHTML = plan.map(function (p, i) {
-    var n = p.to - p.from + 1, pct = n > 0 ? Math.round(p.done / n * 100) : 0;
+    var n = p.n, pct = n > 0 ? Math.round(p.done / n * 100) : 0;
     return '<button type="button" class="person' + (sp && sp.name === p.name ? ' on' : '') + '" data-i="' + i + '"><b>' + esc(p.name) + '</b><span>' + esc(p.age) + ' ' + esc(p.sex) + '</span>' +
-      '<p>' + p.from.toLocaleString() + '번 ~ ' + p.to.toLocaleString() + '번 · ' + p.done.toLocaleString() + ' / ' + n.toLocaleString() + ' (' + pct + '%)</p><div class="bar"><i style="width:' + pct + '%"></i></div></button>';
+      '<p>낱말 ' + n.toLocaleString() + '개 · 녹음 ' + p.done.toLocaleString() + ' (' + pct + '%)</p><div class="bar"><i style="width:' + pct + '%"></i></div></button>';
   }).join('') || '<p class="muted">등록된 성우가 없습니다. 관리 화면에서 성우를 먼저 등록해 주세요.</p>';
 }
 $('people').addEventListener('click', function (e) {
@@ -417,10 +421,10 @@ function wLoad() {
   if (wCache[wSp]) return wDraw();
   $('wInfo').textContent = '낱말을 불러오는 중입니다'; $('wList').innerHTML = '';
   var name = wSp;
-  get('&studio=1&speaker=' + encodeURIComponent(name)).then(function (d) {
+  get('&studio=2&speaker=' + encodeURIComponent(name)).then(function (d) {
     if (!d.ok) throw 0;
     var dn = {}; d.done.forEach(function (e) { dn[e] = 1; });
-    wCache[name] = { from: d.from, words: d.words, done: dn };
+    wCache[name] = { words: d.words, done: dn };
     if (wSp === name) wDraw();
   }).catch(function () { $('wInfo').textContent = '낱말을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'; });
 }
@@ -431,16 +435,76 @@ function wDraw() {
     var ok = c.done[w[0]] || (mine && local[w[0]]) || queue.some(function (x) { return x.sp === wSp && x.eid === w[0]; });
     if (ok) nd++;
     if (todo && ok) return;
-    if (q && w[1].replace(/-/g, '').indexOf(q) < 0 && w[3].indexOf(q) < 0 && String(c.from + i) !== q) return;
+    if (q && w[1].replace(/-/g, '').indexOf(q) < 0 && w[3].indexOf(q) < 0 && String(i + 1) !== q) return;
     if (shown >= 400) { shown++; return; }
     var k = Math.floor(i / SET);
-    if (k !== lastSet) { lastSet = k; h += '<div class="wset">묶음 ' + (k + 1) + ' · ' + (c.from + k * SET).toLocaleString() + '번 ~ ' + (c.from + Math.min(c.words.length, (k + 1) * SET) - 1).toLocaleString() + '번</div>'; }
-    h += '<div class="wrow"><span class="n">' + (c.from + i).toLocaleString() + '번</span><span class="w">' + esc(w[1]) + '</span><span class="m">' + esc(w[2]) + '</span><span class="m">' + esc(w[3]) + '</span><span class="p">' + esc(w[4]) + '</span><span class="tag' + (ok ? ' ok' : '') + '">' + (ok ? '녹음됨' : '미녹음') + '</span></div>';
+    if (k !== lastSet) { lastSet = k; h += '<div class="wset">묶음 ' + (k + 1) + ' · ' + (k * SET + 1).toLocaleString() + '번째 ~ ' + Math.min(c.words.length, (k + 1) * SET).toLocaleString() + '번째</div>'; }
+    h += '<div class="wrow"><span class="n">' + (i + 1).toLocaleString() + '</span><span class="w">' + esc(w[1]) + '</span><span class="m">' + esc(w[2]) + '</span><span class="m">' + esc(w[3]) + '</span><span class="p">' + esc(w[4]) + '</span><span class="tag' + (ok ? ' ok' : '') + '">' + (ok ? '녹음됨' : '미녹음') + '</span></div>';
     shown++;
   });
-  $('wInfo').textContent = wSp + ' · ' + c.from.toLocaleString() + '번 ~ ' + (c.from + c.words.length - 1).toLocaleString() + '번 · 녹음 ' + nd.toLocaleString() + ' / ' + c.words.length.toLocaleString() + (shown > 400 ? ' · 처음 400개만 보입니다. 찾기 칸에 낱말이나 번호를 넣어 주세요.' : '');
+  $('wInfo').textContent = wSp + ' · 낱말 ' + c.words.length.toLocaleString() + '개 · 녹음 ' + nd.toLocaleString() + ' / ' + c.words.length.toLocaleString() + (shown > 400 ? ' · 처음 400개만 보입니다. 찾기 칸에 낱말이나 순서를 넣어 주세요.' : '');
   $('wList').innerHTML = h || '<p class="muted" style="padding:16px">해당하는 낱말이 없습니다.</p>';
 }
+/* ---- 엑셀·연습용 PDF 내려받기 ---- */
+var CDN = 'https://cdn.jsdelivr.net/npm/', libs = {};
+function lib(u) {
+  if (!libs[u]) libs[u] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = CDN + u; s.onload = res; s.onerror = function () { delete libs[u]; rej(); }; document.head.appendChild(s); });
+  return libs[u];
+}
+function need() { if (!wSp || !wCache[wSp]) { toast('낱말을 불러온 뒤에 눌러 주세요.'); return null; } return wCache[wSp]; }
+function who() { return plan.filter(function (p) { return p.name === wSp; })[0] || { name: wSp }; }
+function busy(b, t) { b.disabled = !!t; if (t) { b.dataset.t = b.dataset.t || b.textContent; b.textContent = t; } else if (b.dataset.t) b.textContent = b.dataset.t; }
+$('btnXlsx').addEventListener('click', function () {
+  var c = need(), b = $('btnXlsx'); if (!c) return;
+  busy(b, '만드는 중');
+  lib('xlsx@0.18.5/dist/xlsx.full.min.js').then(function () {
+    var p = who(), info = [p.sex, p.born, p.town].filter(function (x) { return x; }).join(', ');
+    var rows = [['순서', '묶음', '표제어', '품사', '뜻', '발음 주의', '녹음', '제목', '화자', '화자 정보', '파일명', '대상 표제어ID', '녹음 원본 파일명']];
+    c.words.forEach(function (w, i) {
+      rows.push([i + 1, Math.floor(i / SET) + 1, w[1], w[2], w[3], w[4], c.done[w[0]] ? '녹음됨' : '', '발음_' + w[1], wSp, info, w[0] + '.mp3', w[0], fname(wSp, w[1], w[5])]);
+    });
+    var ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [6, 6, 20, 8, 34, 22, 8, 24, 10, 18, 16, 14, 30].map(function (n) { return { wch: n }; });
+    ws['!autofilter'] = { ref: 'A1:M' + rows.length };
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, wSp);
+    XLSX.writeFile(wb, '제주어왓_낱말_' + wSp + '.xlsx', { compression: true });
+    busy(b);
+  }).catch(function () { busy(b); toast('엑셀을 만들지 못했습니다. 인터넷 연결을 확인해 주세요.', 5000); });
+});
+$('btnPdf').addEventListener('click', function () {
+  var c = need(), b = $('btnPdf'); if (!c) return;
+  var name = wSp, PER = 30, pages = Math.ceil(c.words.length / PER);
+  busy(b, '준비 중');
+  Promise.all([lib('jspdf@2.5.1/dist/jspdf.umd.min.js'), lib('html2canvas@1.4.1/dist/html2canvas.min.js'), document.fonts.ready]).then(function () {
+    var pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    var box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;height:1123px;background:#fff;color:#111;padding:44px 48px 36px;box-sizing:border-box;font-family:' + getComputedStyle(document.body).fontFamily;
+    document.body.appendChild(box);
+    var k = 0;
+    function page() {
+      if (wSp !== name) k = pages;                                   // 도중에 다른 성우를 고르면 멈춤
+      if (k >= pages) { document.body.removeChild(box); if (wSp === name) pdf.save('제주어왓_연습용_' + name + '.pdf'); busy(b); return; }
+      busy(b, 'PDF 만드는 중 ' + (k + 1) + ' / ' + pages);
+      var h = '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:6px"><b style="font-size:19px">제주어왓 녹음 연습 · ' + esc(name) + '</b><span style="font-size:13px;color:#555">' + (k + 1) + ' / ' + pages + '쪽</span></div>';
+      for (var i = k * PER; i < Math.min(c.words.length, (k + 1) * PER); i++) {
+        var w = c.words[i], top = i % SET === 0;
+        if (top) h += '<div style="font-size:12px;font-weight:700;color:#1F5A44;margin-top:' + (i % PER ? 9 : 4) + 'px;padding:2px 0">묶음 ' + (Math.floor(i / SET) + 1) + '</div>';
+        h += '<div style="display:flex;align-items:center;gap:10px;height:30px;border-top:1px solid #ddd;white-space:nowrap;overflow:hidden">' +
+          '<span style="width:44px;font-size:12px;color:#777;text-align:right">' + (i + 1) + '</span>' +
+          '<span style="width:250px;font-size:20px;font-weight:700;overflow:hidden">' + esc(w[1]) + '</span>' +
+          '<span style="width:44px;font-size:12px;color:#777">' + esc(w[2]) + '</span>' +
+          '<span style="flex:1;font-size:13px;color:#333;overflow:hidden;text-overflow:ellipsis">' + esc(w[3]) + (w[4] ? ' <b style="color:#9a5207">[발음 ' + esc(w[4]) + ']</b>' : '') + '</span></div>';
+      }
+      box.innerHTML = h;
+      html2canvas(box, { scale: 1.6, backgroundColor: '#fff', logging: false }).then(function (cv) {
+        if (k) pdf.addPage();
+        pdf.addImage(cv.toDataURL('image/jpeg', 0.82), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        k++; setTimeout(page, 0);
+      }).catch(function () { document.body.removeChild(box); busy(b); toast('PDF를 만들지 못했습니다.', 5000); });
+    }
+    page();
+  }).catch(function () { busy(b); toast('PDF를 만들지 못했습니다. 인터넷 연결을 확인해 주세요.', 5000); });
+});
 $('wQ').addEventListener('input', function () { if (wCache[wSp]) wDraw(); });
 $('wTodo').addEventListener('change', function () { if (wCache[wSp]) wDraw(); });
 
@@ -454,10 +518,10 @@ function ready() {
 $('btnGo').addEventListener('click', function () {
   $('btnGo').disabled = true; $('goMsg').textContent = '낱말을 불러오는 중입니다';
   var name = sp.name;
-  Promise.all([get('&studio=1&speaker=' + encodeURIComponent(name)), dir.getDirectoryHandle(name, { create: true })]).then(function (r) {
+  Promise.all([get('&studio=2&speaker=' + encodeURIComponent(name)), dir.getDirectoryHandle(name, { create: true })]).then(function (r) {
     var d = r[0]; spDir = r[1];
     if (!d.ok) throw new Error('list');
-    words = d.words; from = d.from; done = {}; local = {}; lname = {}; review = false; redo = false;
+    words = d.words; done = {}; local = {}; lname = {}; review = false; redo = false;
     d.done.forEach(function (e) { done[e] = 1; });
     return scanLocal();
   }).then(function (missing) {
@@ -470,21 +534,21 @@ $('btnGo').addEventListener('click', function () {
 
 function pad4(n) { n = String(n); while (n.length < 4) n = '0' + n; return n; }
 function fname(name, word, no) { return name + '_' + String(word).replace(/[\\/:*?"<>|]/g, '').trim() + '_' + pad4(no) + '.wav'; }
-function fileOf(i) { var e = words[i][0]; return lname[e] || fname(sp.name, words[i][1], from + i); }
+function fileOf(i) { var e = words[i][0]; return lname[e] || fname(sp.name, words[i][1], words[i][5]); }
 // 노트북 폴더에 있는데 드라이브 기록에 없는 파일은 올릴 목록에 넣는다
 async function scanLocal() {
-  var idx = {}, missing = 0;
-  words.forEach(function (w, i) { idx[w[0]] = i; });
+  var idx = {}, byNo = {}, missing = 0;
+  words.forEach(function (w, i) { idx[w[0]] = i; byNo[w[5]] = i; });
   for await (var e of spDir.values()) {
     if (e.kind !== 'file' || !/\.wav$/i.test(e.name)) continue;
     var m = e.name.match(/_(\d{4,5})\.wav$/i), eid = null;
-    if (m) { var k = parseInt(m[1], 10) - from; if (k >= 0 && k < words.length) eid = words[k][0]; }
+    if (m) { var k = byNo[parseInt(m[1], 10)]; if (k !== undefined && e.name.indexOf(sp.name + '_') === 0) eid = words[k][0]; }
     else if (e.name.slice(0, -4) in idx) eid = e.name.slice(0, -4);          // 예전 이름(표제어ID.wav)
     if (!eid) continue;
     if (local[eid] && !m) continue;                                          // 새 이름 파일이 있으면 그쪽을 쓴다
     local[eid] = 1; lname[eid] = e.name;
     if (!done[eid] && !queue.some(function (q) { return q.sp === sp.name && q.eid === eid; })) {
-      queue.push({ sp: sp.name, eid: eid, word: words[idx[eid]][1], idx: from + idx[eid], sec: 0, file: e.name }); missing++;
+      queue.push({ sp: sp.name, eid: eid, word: words[idx[eid]][1], idx: words[idx[eid]][5], sec: 0, file: e.name }); missing++;
     }
   }
   qSave();
@@ -500,10 +564,10 @@ function renderRev() {
   var k = setOf(cur), a = k * SET, b = setEnd(k), h = '', miss = 0;
   for (var i = a; i <= b; i++) {
     if (!has(i)) miss++;
-    h += '<li class="' + (i === sel ? 'sel' : '') + '"><span class="n">' + (from + i).toLocaleString() + '번</span><b>' + esc(words[i][1]) + '<small>' + esc(words[i][3]) + '</small></b><span class="tag' + (has(i) ? ' ok' : '') + '">' + (has(i) ? '녹음됨' : '미녹음') + '</span></li>';
+    h += '<li class="' + (i === sel ? 'sel' : '') + '"><span class="n">' + (i + 1).toLocaleString() + '번째</span><b>' + esc(words[i][1]) + '<small>' + esc(words[i][3]) + '</small></b><span class="tag' + (has(i) ? ' ok' : '') + '">' + (has(i) ? '녹음됨' : '미녹음') + '</span></li>';
   }
   $('revTitle').textContent = '묶음 ' + (k + 1) + ' 확인';
-  $('revSub').textContent = (from + a).toLocaleString() + '번 ~ ' + (from + b).toLocaleString() + '번' + (miss ? ' · 아직 안 한 낱말 ' + miss + '개' : ' · 모두 녹음됨');
+  $('revSub').textContent = (a + 1).toLocaleString() + '번째 ~ ' + (b + 1).toLocaleString() + '번째' + (miss ? ' · 아직 안 한 낱말 ' + miss + '개' : ' · 모두 녹음됨');
   $('revList').innerHTML = h;
 }
 function render() {
@@ -514,7 +578,7 @@ function render() {
   $('sWho').textContent = sp.name;
   $('sPos').textContent = n.toLocaleString() + ' / ' + words.length.toLocaleString();
   $('sProg').style.width = (n / words.length * 100) + '%';
-  $('wNo').textContent = (from + cur).toLocaleString() + '번';
+  $('wNo').textContent = (cur + 1).toLocaleString() + '번째';
   $('wPos').textContent = w[2];
   $('wDone').hidden = !has(cur);
   $('wWord').textContent = w[1];
@@ -529,7 +593,7 @@ function render() {
   $('hintTxt').innerHTML = review ? '<kbd>↑</kbd> <kbd>↓</kbd> 고르기 &nbsp; <kbd>P</kbd> 들어보기 &nbsp; <kbd>Space</kbd> 고른 낱말 다시 녹음 &nbsp; <kbd>Enter</kbd> 다음 묶음으로'
     : state === 'rec' ? '<kbd>Space</kbd> 멈춤 &nbsp; <kbd>Esc</kbd> 취소'
     : state === 'chk' ? '<kbd>Enter</kbd> 저장하고 다음 &nbsp; <kbd>Space</kbd> 다시 녹음 &nbsp; <kbd>P</kbd> 들어보기 &nbsp; <kbd>Esc</kbd> 버리기'
-    : '<kbd>Space</kbd> 녹음 &nbsp; <kbd>←</kbd> <kbd>→</kbd> 이동 &nbsp; <kbd>N</kbd> 안 한 낱말로 &nbsp; <kbd>G</kbd> 번호로 가기';
+    : '<kbd>Space</kbd> 녹음 &nbsp; <kbd>←</kbd> <kbd>→</kbd> 이동 &nbsp; <kbd>N</kbd> 안 한 낱말로 &nbsp; <kbd>G</kbd> 순서로 가기';
   upPill();
 }
 function upPill() {
@@ -570,14 +634,14 @@ function play() {
 }
 function save() {
   if (state !== 'chk' || !take) return;
-  var w = words[cur], t = take, i = cur, fn = fname(sp.name, w[1], from + i);
+  var w = words[cur], t = take, i = cur, fn = fname(sp.name, w[1], w[5]);
   state = 'save'; render();
   spDir.getFileHandle(fn, { create: true }).then(function (h) { return h.createWritable(); })
     .then(function (ws) { return ws.write(t.wav).then(function () { return ws.close(); }); })
     .then(function () {
       local[w[0]] = 1; lname[w[0]] = fn;
       queue = queue.filter(function (q) { return !(q.sp === sp.name && q.eid === w[0]); });
-      queue.push({ sp: sp.name, eid: w[0], word: w[1], idx: from + i, sec: Math.round(t.sec * 10) / 10, file: fn });
+      queue.push({ sp: sp.name, eid: w[0], word: w[1], idx: w[5], sec: Math.round(t.sec * 10) / 10, file: fn });
       qSave(); take = null; state = 'idle';
       if (redo || i === setEnd(setOf(i))) { review = true; redo = false; sel = i; }      // 묶음의 마지막이거나, 묶음 확인에서 다시 녹음한 경우
       else cur++;
@@ -636,11 +700,11 @@ document.addEventListener('keydown', function (e) {
   else if (k === 'ArrowLeft') move(-1);
   else if (k === 'ArrowRight') move(1);
   else if (k === 'n' || k === 'N' || k === 'ㅜ') { if (state === 'idle') { var i = firstTodo(cur + 1 < words.length ? cur + 1 : 0); if (i < 0) toast('모든 낱말을 녹음했습니다.'); else { cur = i; render(); } } }
-  else if (k === 'g' || k === 'G' || k === 'ㅎ') { if (state === 'idle') { var v = parseInt(prompt('몇 번으로 갈까요? (' + from + ' ~ ' + (from + words.length - 1) + ')') || '', 10); if (v >= from && v < from + words.length) { cur = v - from; render(); } } }
+  else if (k === 'g' || k === 'G' || k === 'ㅎ') { if (state === 'idle') { var v = parseInt(prompt('몇 번째 낱말로 갈까요? (1 ~ ' + words.length + ')') || '', 10); if (v >= 1 && v <= words.length) { cur = v - 1; render(); } } }
 });
 function back() {
   stopPlay(); wCache = {};
-  get('&studio=1').then(function (d) { if (d.ok) { plan = d.plan; sp = plan.filter(function (p) { return p.name === sp.name; })[0] || sp; renderPeople(); } }).catch(function () {});
+  get('&studio=2').then(function (d) { if (d.ok) { plan = d.plan; sp = plan.filter(function (p) { return p.name === sp.name; })[0] || sp; renderPeople(); } }).catch(function () {});
   show('vSetup'); ready();
 }
 $('btnBack').addEventListener('click', function () { if (state === 'idle') back(); });
